@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6fa">
+    <title>{% block title %}Connexion{% endblock %} · Atelier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+</head>
+<body class="auth-page">
+<a class="auth-brand" href="{{ path('app_login') }}"><span class="brand-mark">a.</span><span>atelier<small>GESTION DE PROJETS</small></span></a>
+<main class="auth-layout">
+    <section class="auth-intro">
+        <div class="intro-content">
+            <span class="intro-kicker"><i></i> VOTRE ESPACE DE TRAVAIL</span>
+            <h1>Les beaux projets<br>se construisent <em>ensemble.</em></h1>
+            <p>Un espace unique pour suivre vos projets, échanger avec vos clients et transformer vos idées en réalisations.</p>
+            <div class="project-preview">
+                <div class="preview-top"><span class="preview-mark">HR</span><span><strong>Site vitrine Hôtel Ravinala</strong><small>Refonte &amp; identité digitale</small></span><span class="preview-check">✓</span></div>
+                <div class="preview-progress-label"><span>Avancement du projet</span><strong>65%</strong></div>
+                <div class="preview-track"><i></i></div>
+                <div class="preview-bottom"><span><i></i> En cours</span><span>Mis à jour aujourd'hui</span></div>
+            </div>
+            <div class="intro-quote"><span>“</span><p>Une meilleure collaboration commence par une vision claire.</p></div>
+        </div>
+        <span class="intro-orb orb-one"></span><span class="intro-orb orb-two"></span>
+    </section>
+    <section class="auth-form-side">
+        <div class="auth-card">
+            {% block auth_content %}{% endblock %}
+            <p class="auth-legal">Votre espace de travail, vos projets, en toute simplicité.</p>
+        </div>
+        <footer class="auth-footer"><span>© {{ 'now'|date('Y') }} Atelier</span><a href="mailto:bonjour@atelier.mg">Besoin d'aide ?</a></footer>
+    </section>
+</main>
+</body>
+</html>

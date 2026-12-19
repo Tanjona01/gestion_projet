@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+{% block title %}Clients{% endblock %}
+{% block body %}
+<header class="page-header compact-header">
+    <div><p class="eyebrow">ESPACE DE TRAVAIL <span class="eyebrow-dot"></span> RELATIONS</p><h1>Vos clients</h1><p class="page-subtitle">Chaque client et ses projets sont regroupés dans un espace dédié.</p></div>
+    <a class="btn btn-primary" href="mailto:bonjour@atelier.mg?subject=Ajouter%20un%20client"><span aria-hidden="true">＋</span> Ajouter un client</a>
+</header>
+<section class="panel directory-panel">
+    <div class="section-heading directory-heading">
+        <div><p class="section-kicker">CARNET D'ADRESSES</p><h2>Liste des clients <span class="heading-count">{{ clients|length }}</span></h2></div>
+        <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" placeholder="Rechercher un client…" aria-label="Rechercher un client" data-client-search></label>
+    </div>
+    <div class="table-wrap">
+        <table class="project-table client-table">
+            <thead><tr><th>CLIENT</th><th>PROJETS</th><th>PROJET ASSOCIÉ</th><th></th></tr></thead>
+            <tbody>
+            {% for client in clients %}
+                <tr data-client-row data-search="{{ client.client|lower }}">
+                    <td><span class="project-name"><span class="project-logo logo-violet">CL</span><span><strong>{{ client.client }}</strong><small>Compte client</small></span></span></td>
+                    <td>{{ client.nombreProjets }}</td>
+                    <td>{% if client.projectId %}<a class="client-project-link" href="{{ path('app_projet_detail', {id: client.projectId}) }}">{{ client.projet }}</a>{% else %}<span class="meta">Aucun projet associé</span>{% endif %}</td>
+                    <td>{% if client.projectId %}<a class="row-arrow" href="{{ path('app_projet_detail', {id: client.projectId}) }}" aria-label="Voir le projet {{ client.projet }}">→</a>{% endif %}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="empty-state">Aucun client n'a encore été créé.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="empty-state" data-client-empty hidden>Aucun client ne correspond à votre recherche.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ projet.nom }}{% endblock %}
+{% block body %}
+<header class="detail-header">
+    <div><a href="{{ path('app_projets') }}" class="back-link"><span aria-hidden="true">←</span> Tous les projets</a>
+        <div class="detail-title-row"><span class="project-logo logo-{{ projet.couleur }}">{{ projet.initiales }}</span><div><h1>{{ projet.nom }}</h1><p class="page-subtitle">{{ projet.client }} <span class="eyebrow-dot"></span> Mis à jour aujourd'hui</p></div></div>
+    </div>
+    <a class="btn btn-secondary" href="mailto:{{ 'bonjour@atelier.mg' }}?subject={{ projet.nom|url_encode }}">Partager une mise à jour <span aria-hidden="true">↗</span></a>
+</header>
+<section class="detail-stats">
+    <article class="detail-stat"><span class="detail-stat-icon icon-lilac">◷</span><span><small>STATUT</small><span class="tag status-{{ projet.statutCode }}"><i></i>{{ projet.statut }}</span></span></article>
+    <article class="detail-stat"><span class="detail-stat-icon icon-mint">◌</span><span><small>AVANCEMENT</small><strong>{{ projet.avancement }}%</strong></span></article>
+    <article class="detail-stat"><span class="detail-stat-icon icon-peach">▣</span><span><small>DATE DE LIVRAISON</small><strong>{{ projet.echeance }}</strong></span></article>
+    <article class="detail-stat"><span class="detail-stat-icon icon-blue">♧</span><span><small>ÉQUIPE</small><span class="mini-avatars">{% for member in projet.equipe %}<i>{{ member }}</i>{% endfor %}</span></span></article>
+</section>
+<div class="detail-grid">
+    <section class="panel deliverables-panel">
+        <div class="section-heading"><div><p class="section-kicker">PLAN DE TRAVAIL</p><h2>Étapes du projet <span class="heading-count">3/5</span></h2></div><button class="icon-button" type="button" aria-label="Plus d'options">···</button></div>
+        <ol class="timeline">
+            <li class="timeline-done"><span class="timeline-marker">✓</span><div><strong>Cadrage &amp; cahier des charges</strong><small>Validé le 02 déc. 2026</small></div><span class="timeline-state">Terminé</span></li>
+            <li class="timeline-done"><span class="timeline-marker">✓</span><div><strong>Identité visuelle</strong><small>Validée le 08 déc. 2026</small></div><span class="timeline-state">Terminé</span></li>
+            <li class="timeline-current"><span class="timeline-marker">3</span><div><strong>Conception &amp; développement</strong><small>En cours · dernière mise à jour aujourd'hui</small></div><span class="timeline-state">En cours</span></li>
+            <li><span class="timeline-marker">4</span><div><strong>Retours &amp; ajustements</strong><small>À démarrer</small></div></li>
+            <li><span class="timeline-marker">5</span><div><strong>Livraison finale</strong><small>Prévue le {{ projet.echeance }}</small></div></li>
+        </ol>
+    </section>
+    <section class="panel conversation-panel">
+        <div class="section-heading"><div><p class="section-kicker">ÉCHANGES</p><h2>Derniers messages</h2></div><span class="unread-dot" aria-label="Nouveau message"></span></div>
+        <article class="message"><span class="activity-avatar activity-violet">{{ projet.initiales }}</span><div><div class="message-head"><strong>{{ projet.client }}</strong><time>10:42</time></div><p>Bonjour, nous avons ajouté quelques retours sur la dernière version. Pourriez-vous y jeter un œil ?</p></div></article>
+        <article class="message message-reply"><span class="activity-avatar activity-blue">TN</span><div><div class="message-head"><strong>Tanjona</strong><time>11:06</time></div><p>Bien reçu, merci ! Je reviens vers vous avec les ajustements dans la journée.</p></div></article>
+        <a class="btn btn-message" href="mailto:bonjour@atelier.mg?subject={{ ('Projet : ' ~ projet.nom)|url_encode }}">Répondre par e-mail <span aria-hidden="true">↗</span></a>
+    </section>
+</div>
+{% endblock %}

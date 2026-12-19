@@ -1,24 +1,49 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
-
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6fa">
+    <title>{% block title %}Vue d'ensemble{% endblock %} · Atelier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/gestion-projet.css') }}">
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+<aside class="side">
+    <a class="brand" href="{{ is_granted('ROLE_CLIENT') ? path('app_client_dashboard') : path('app_dashboard') }}">
+        <span class="brand-mark">a.</span>
+        <span>atelier<small>ESPACE DE TRAVAIL</small></span>
+    </a>
+    {% if is_granted('ROLE_CLIENT') %}
+        <p class="nav-label">ESPACE CLIENT</p>
+        <nav aria-label="Navigation client">
+            <a href="{{ path('app_client_dashboard') }}" class="{{ app.request.attributes.get('_route') == 'app_client_dashboard' ? 'on' : '' }}"><span class="nav-icon">⌂</span>Mon espace</a>
+            <a href="{{ path('app_client_dashboard') }}#mes-projets"><span class="nav-icon">▦</span>Mes projets{% if app.user.client.projects|length > 0 %}<span class="nav-count">{{ app.user.client.projects|length }}</span>{% endif %}</a>
+            <a href="mailto:bonjour@atelier.mg"><span class="nav-icon">✉</span>Contacter l'équipe</a>
+        </nav>
+    {% else %}
+        <p class="nav-label">MENU PRINCIPAL</p>
+        <nav aria-label="Navigation principale">
+            <a href="{{ path('app_dashboard') }}" class="{{ app.request.attributes.get('_route') == 'app_dashboard' ? 'on' : '' }}"><span class="nav-icon">⌂</span>Vue d'ensemble</a>
+            <a href="{{ path('app_projets') }}" class="{{ app.request.attributes.get('_route') starts with 'app_projet' ? 'on' : '' }}"><span class="nav-icon">▦</span>Projets<span class="nav-count">4</span></a>
+            <a href="{{ path('app_clients') }}" class="{{ app.request.attributes.get('_route') == 'app_clients' ? 'on' : '' }}"><span class="nav-icon">♧</span>Clients</a>
+        </nav>
+    {% endif %}
+    <div class="side-bottom">
+        <div class="help-card"><span class="help-icon">?</span><strong>Besoin d'aide ?</strong><small>Notre équipe est là pour vous.</small><a href="mailto:bonjour@atelier.mg">Nous contacter <span aria-hidden="true">→</span></a></div>
+        <div class="user">
+            <span class="avatar avatar-dark">TN</span>
+            <span><strong>{{ app.user.fullName }}</strong><small>{{ is_granted('ROLE_CLIENT') ? 'Espace client' : 'Chef de projet' }}</small></span>
+            <a class="user-menu" href="{{ path('app_logout') }}" aria-label="Se déconnecter">↪</a>
+        </div>
+    </div>
+</aside>
+<main>
+    {% block body %}{% endblock %}
+</main>
+{% block javascripts %}{{ importmap('app') }}{% endblock %}
+</body>
 </html>

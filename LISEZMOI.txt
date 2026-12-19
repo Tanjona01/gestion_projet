@@ -1,0 +1,23 @@
+Gestion de projets – Atelier
+
+Lancer l'application depuis la racine du projet :
+1. symfony serve
+2. Ouvrir http://127.0.0.1:8000
+
+Créer un client, un projet et une invitation depuis la racine du projet :
+
+1. php bin/console app:client:create "Nom de l'entreprise"
+2. php bin/console app:project:create ID_CLIENT "Nom du projet" 2027-01-15
+3. php bin/console app:client:invite contact@entreprise.com ID_CLIENT
+4. Transmettre le lien /inscription/TOKEN affiché par la commande au contact.
+
+L'invitation est valable 7 jours et ne peut être utilisée qu'une fois. Le client
+crée son compte depuis ce lien puis se connecte sur /connexion.
+
+Les comptes sont enregistrés avec un mot de passe haché dans la base configurée
+par DATABASE_URL. Les migrations associent les utilisateurs à un client et
+chaque projet à son client. Les inscriptions par invitation reçoivent ROLE_CLIENT ;
+les comptes existants sans rôle explicite restent des utilisateurs ROLE_USER.
+
+Le portail client n'affiche que les projets associés à son client en base.
+Les quatre projets de démonstration initiaux sont importés par la migration.

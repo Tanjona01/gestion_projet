@@ -1,0 +1,29 @@
+{% extends 'security/base.html.twig' %}
+{% block title %}Connexion{% endblock %}
+{% block auth_content %}
+    <div class="form-heading">
+        <span class="form-eyebrow">RAVI DE VOUS REVOIR</span>
+        <h2>Connectez-vous</h2>
+        <p>Accédez à votre espace et retrouvez vos projets.</p>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="form-alert alert-success" role="status">{{ message }}</div>
+    {% endfor %}
+    {% if error %}
+        <div class="form-alert alert-error" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+    {% endif %}
+
+    <form class="auth-form" method="post" action="{{ path('app_login') }}">
+        <label for="email">Adresse e-mail</label>
+        <div class="input-wrap"><span aria-hidden="true">✉</span><input id="email" type="email" name="email" value="{{ last_username }}" placeholder="vous@entreprise.com" autocomplete="email" required autofocus></div>
+
+        <div class="label-row"><label for="password">Mot de passe</label><span class="field-hint">8 caractères minimum</span></div>
+        <div class="input-wrap"><span aria-hidden="true">⌑</span><input id="password" type="password" name="password" placeholder="Votre mot de passe" autocomplete="current-password" required></div>
+
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button class="auth-submit" type="submit">Se connecter <span aria-hidden="true">→</span></button>
+    </form>
+
+    <p class="auth-switch">Pas encore d'accès ? <a href="mailto:bonjour@atelier.mg">Demander une invitation</a></p>
+{% endblock %}

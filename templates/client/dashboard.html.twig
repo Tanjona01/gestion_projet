@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mon espace client{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="{{ asset('css/client.css') }}">{% endblock %}
+{% block body %}
+<header class="page-header client-header">
+    <div>
+        <p class="eyebrow">PORTAIL CLIENT <span class="eyebrow-dot"></span> {{ client_name }}</p>
+        <h1>Bonjour {{ app.user.fullName|split(' ')|first }} <span class="wave" aria-hidden="true">✦</span></h1>
+        <p class="page-subtitle">Retrouvez ici les actualités et l'avancement des projets de votre entreprise.</p>
+    </div>
+    <a class="btn btn-primary" href="mailto:bonjour@atelier.mg?subject={{ ('Suivi de projet - ' ~ client_name)|url_encode }}">Contacter l'équipe <span aria-hidden="true">↗</span></a>
+</header>
+
+<section class="client-summary" aria-label="Résumé des projets">
+    <article class="client-summary-card">
+        <span class="client-summary-icon icon-lilac">▦</span>
+        <span><small>VOS PROJETS</small><strong>{{ projets|length }}</strong></span>
+    </article>
+    <article class="client-summary-card">
+        <span class="client-summary-icon icon-peach">◷</span>
+        <span><small>EN COURS</small><strong>{{ projets|filter(p => p.statutCode == 'progress' or p.statutCode == 'review' or p.statutCode == 'pending')|length }}</strong></span>
+    </article>
+    <article class="client-summary-card">
+        <span class="client-summary-icon icon-mint">✓</span>
+        <span><small>TERMINÉS</small><strong>{{ projets|filter(p => p.statutCode == 'done')|length }}</strong></span>
+    </article>
+</section>
+
+<section class="panel client-projects-panel" id="mes-projets">
+    <div class="section-heading">
+        <div><p class="section-kicker">VOTRE ESPACE DE COLLABORATION</p>        <h2>Les projets de {{ client_name }} <span class="heading-count">{{ projets|length }}</span></h2></div>
+        <span class="client-private-label"><i></i> Visible par votre entreprise</span>
+    </div>
+    {% if projets is not empty %}
+        <div class="client-project-list">
+        {% for p in projets %}
+            <article class="client-project-card">
+                <div class="client-project-info">
+                    <span class="project-logo logo-{{ p.couleur }}">{{ p.initiales }}</span>
+                    <div><h3>{{ p.nom }}</h3><p>{{ p.client }} <span class="eyebrow-dot"></span> Livraison prévue le {{ p.echeance }}</p></div>
+                </div>
+                <span class="tag status-{{ p.statutCode }}"><i></i>{{ p.statut }}</span>
+                <div class="client-progress">
+                    <div class="client-progress-label"><span>Avancement</span><strong>{{ p.avancement }}%</strong></div>
+                    <div class="progress-track"><i class="progress-{{ p.couleur }}" style="width: {{ p.avancement }}%"></i></div>
+                </div>
+                <a class="client-contact-link" href="mailto:bonjour@atelier.mg?subject={{ ('Projet - ' ~ p.nom)|url_encode }}">Contacter l'équipe <span aria-hidden="true">→</span></a>
+            </article>
+        {% endfor %}
+        </div>
+    {% else %}
+        <div class="client-empty">
+            <span class="client-empty-icon">▦</span>
+            <h3>Aucun projet associé pour le moment</h3>
+            <p>Les projets seront visibles ici dès qu'ils seront associés à {{ client_name }}.</p>
+            <a class="btn btn-secondary" href="mailto:bonjour@atelier.mg?subject={{ ('Association des projets - ' ~ client_name)|url_encode }}">Contacter notre équipe</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
