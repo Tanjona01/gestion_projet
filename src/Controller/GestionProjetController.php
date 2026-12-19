@@ -61,6 +61,12 @@ class GestionProjetController extends AbstractController
             throw $this->createNotFoundException();
         }
 
+        $user = $this->getUser();
+        if ($this->isGranted('ROLE_CLIENT')
+            && (!$user instanceof User || $user->getClient()?->getId() !== $project->getClient()->getId())) {
+            throw $this->createNotFoundException();
+        }
+
         return $this->render('projet/detail.html.twig', ['projet' => $this->projectData($project)]);
     }
 

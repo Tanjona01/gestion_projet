@@ -3,7 +3,7 @@ security:
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
     role_hierarchy:
-        ROLE_ADMIN: ROLE_USER
+        ROLE_ADMIN: ROLE_DEVELOPER
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
         app_user_provider:
@@ -41,7 +41,8 @@ security:
     access_control:
         - { path: ^/(connexion|inscription(?:/|$)), roles: PUBLIC_ACCESS }
         - { path: ^/espace-client$, roles: ROLE_CLIENT }
-        - { path: ^/(projets|clients)(/|$), roles: ROLE_USER }
+        - { path: ^/projets/\d+$, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/(projets|clients)(/|$), roles: ROLE_DEVELOPER }
         - { path: ^/, roles: IS_AUTHENTICATED_FULLY }
 
 when@test:

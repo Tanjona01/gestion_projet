@@ -1,27 +1,28 @@
 {% extends 'base.html.twig' %}
+{% import 'components/icons.html.twig' as icons %}
 {% block title %}Mon espace client{% endblock %}
 {% block stylesheets %}<link rel="stylesheet" href="{{ asset('css/client.css') }}">{% endblock %}
 {% block body %}
 <header class="page-header client-header">
     <div>
         <p class="eyebrow">PORTAIL CLIENT <span class="eyebrow-dot"></span> {{ client_name }}</p>
-        <h1>Bonjour {{ app.user.fullName|split(' ')|first }} <span class="wave" aria-hidden="true">✦</span></h1>
+        <h1>Bonjour {{ app.user.fullName|split(' ')|first }} <span class="wave">{{ icons.icon('sparkles', 18) }}</span></h1>
         <p class="page-subtitle">Retrouvez ici les actualités et l'avancement des projets de votre entreprise.</p>
     </div>
-    <a class="btn btn-primary" href="mailto:bonjour@atelier.mg?subject={{ ('Suivi de projet - ' ~ client_name)|url_encode }}">Contacter l'équipe <span aria-hidden="true">↗</span></a>
+    <a class="btn btn-primary" href="mailto:bonjour@atelier.mg?subject={{ ('Suivi de projet - ' ~ client_name)|url_encode }}">Contacter l'équipe {{ icons.icon('arrow-up-right', 14) }}</a>
 </header>
 
 <section class="client-summary" aria-label="Résumé des projets">
     <article class="client-summary-card">
-        <span class="client-summary-icon icon-lilac">▦</span>
+        <span class="client-summary-icon icon-lilac">{{ icons.icon('folder', 17) }}</span>
         <span><small>VOS PROJETS</small><strong>{{ projets|length }}</strong></span>
     </article>
     <article class="client-summary-card">
-        <span class="client-summary-icon icon-peach">◷</span>
+        <span class="client-summary-icon icon-peach">{{ icons.icon('clock-3', 17) }}</span>
         <span><small>EN COURS</small><strong>{{ projets|filter(p => p.statutCode == 'progress' or p.statutCode == 'review' or p.statutCode == 'pending')|length }}</strong></span>
     </article>
     <article class="client-summary-card">
-        <span class="client-summary-icon icon-mint">✓</span>
+        <span class="client-summary-icon icon-mint">{{ icons.icon('circle-check', 17) }}</span>
         <span><small>TERMINÉS</small><strong>{{ projets|filter(p => p.statutCode == 'done')|length }}</strong></span>
     </article>
 </section>
@@ -37,20 +38,20 @@
             <article class="client-project-card">
                 <div class="client-project-info">
                     <span class="project-logo logo-{{ p.couleur }}">{{ p.initiales }}</span>
-                    <div><h3>{{ p.nom }}</h3><p>{{ p.client }} <span class="eyebrow-dot"></span> Livraison prévue le {{ p.echeance }}</p></div>
+                    <div><h3><a href="{{ path('app_projet_detail', {id: p.id}) }}">{{ p.nom }}</a></h3><p>{{ p.client }} <span class="eyebrow-dot"></span> Livraison prévue le {{ p.echeance }}</p></div>
                 </div>
                 <span class="tag status-{{ p.statutCode }}"><i></i>{{ p.statut }}</span>
                 <div class="client-progress">
                     <div class="client-progress-label"><span>Avancement</span><strong>{{ p.avancement }}%</strong></div>
                     <div class="progress-track"><i class="progress-{{ p.couleur }}" style="width: {{ p.avancement }}%"></i></div>
                 </div>
-                <a class="client-contact-link" href="mailto:bonjour@atelier.mg?subject={{ ('Projet - ' ~ p.nom)|url_encode }}">Contacter l'équipe <span aria-hidden="true">→</span></a>
+                <a class="client-contact-link" href="mailto:bonjour@atelier.mg?subject={{ ('Projet - ' ~ p.nom)|url_encode }}">Contacter l'équipe <span aria-hidden="true">{{ icons.icon('arrow-right', 14) }}</span></a>
             </article>
         {% endfor %}
         </div>
     {% else %}
         <div class="client-empty">
-            <span class="client-empty-icon">▦</span>
+            <span class="client-empty-icon">{{ icons.icon('folder', 20) }}</span>
             <h3>Aucun projet associé pour le moment</h3>
             <p>Les projets seront visibles ici dès qu'ils seront associés à {{ client_name }}.</p>
             <a class="btn btn-secondary" href="mailto:bonjour@atelier.mg?subject={{ ('Association des projets - ' ~ client_name)|url_encode }}">Contacter notre équipe</a>

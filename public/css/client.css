@@ -5,7 +5,7 @@
 .client-summary-card > span:last-child { display: grid; gap: 3px; }
 .client-summary-card small { color: #999cad; font-size: 8px; font-weight: 800; letter-spacing: .8px; }
 .client-summary-card strong { color: #30334a; font-size: 20px; letter-spacing: -.5px; }
-.client-projects-panel { padding: 22px; }
+.client-projects-panel { padding: 22px; scroll-margin-top: 24px; }
 .client-private-label { display: inline-flex; align-items: center; gap: 6px; color: #9295a6; font-size: 9px; white-space: nowrap; }
 .client-private-label i { width: 6px; height: 6px; border-radius: 50%; background: #41a77b; }
 .client-project-list { display: grid; gap: 10px; }
@@ -13,6 +13,8 @@
 .client-project-card:hover { border-color: #e2e0fa; box-shadow: 0 5px 16px rgb(34 36 67 / 4%); }
 .client-project-info { display: flex; min-width: 0; align-items: center; gap: 11px; }
 .client-project-info h3 { margin: 0; overflow: hidden; color: #383b51; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.client-project-info h3 a { color: inherit; text-decoration: none; }
+.client-project-info h3 a:hover { text-decoration: underline; text-decoration-color: #ffb703; text-underline-offset: 3px; }
 .client-project-info p { margin: 4px 0 0; color: #999cad; font-size: 8px; white-space: nowrap; }
 .client-progress { min-width: 100px; }
 .client-progress-label { display: flex; justify-content: space-between; margin-bottom: 6px; color: #8d90a1; font-size: 8px; }
@@ -26,6 +28,44 @@
 .client-empty h3 { margin: 14px 0 4px; font-size: 13px; }
 .client-empty p { max-width: 390px; margin: 0 0 16px; color: #888b9c; font-size: 10px; }
 .client-empty .btn { min-height: 36px; }
+
+.client-summary-card { border-color: var(--line); }
+.client-summary-icon { background: #f1f5f9; color: #2b2f3a; }
+.client-summary-card small, .client-private-label { color: #646b79; }
+.client-summary-card strong, .client-project-info h3 { color: #141826; }
+.client-private-label i { background: #2b2f3a; }
+.client-project-card { border-color: #e2e7ee; }
+.client-project-card:hover { border-color: #d2d8e1; }
+.client-project-info .project-logo { background: #e8edf3; color: #2b2f3a; }
+.client-project-info p, .client-progress-label { color: #646b79; }
+.client-progress-label strong { color: #2b2f3a; }
+.client-contact-link { color: #2b2f3a; }
+.client-contact-link:hover { color: #141826; text-decoration: underline; text-decoration-color: #ffb703; text-underline-offset: 3px; }
+.client-empty-icon { background: #e8edf3; color: #2b2f3a; }
+.client-project-card .status-review { background: #fff4d6; color: #2b2f3a; }
+.client-project-card .progress-track i { background: #2b2f3a; }
+.client-project-card .tag i { background: currentColor; }
+.client-project-card .status-review i { background: #ffb703; }
+
+body { font-family: Inter, "Segoe UI", sans-serif; }
+.client-summary-card small { font-size: 9px; }
+.client-summary-card strong { font-size: 22px; }
+.client-private-label { font-size: 10px; }
+.client-project-info h3 { font-size: 12px; }
+.client-project-info p { font-size: 9px; }
+.client-progress-label { font-size: 9px; }
+.client-contact-link { font-size: 10px; }
+.client-empty h3 { font-size: 14px; }
+.client-empty p { font-size: 11px; }
+
+@media (max-width: 600px) {
+    .client-summary-card small { font-size: 8px; }
+    .client-summary-card strong { font-size: 19px; }
+    .client-contact-link { font-size: 9px; }
+}
+@media (max-width: 760px) {
+    .client-projects-panel { scroll-margin-top: 110px; }
+}
 
 @media (max-width: 920px) {
     .client-project-card { grid-template-columns: minmax(180px, 1fr) auto; gap: 13px; }

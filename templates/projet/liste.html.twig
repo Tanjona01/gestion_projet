@@ -1,22 +1,23 @@
 {% extends 'base.html.twig' %}
+{% import 'components/icons.html.twig' as icons %}
 {% block title %}Projets{% endblock %}
 {% block body %}
 <header class="page-header compact-header">
     <div><p class="eyebrow">ESPACE DE TRAVAIL <span class="eyebrow-dot"></span> PORTFOLIO</p><h1>Tous les projets</h1><p class="page-subtitle">Suivez l'avancement et les prochaines étapes de votre équipe.</p></div>
-    <a class="btn btn-primary" href="mailto:bonjour@atelier.mg?subject=Nouveau%20projet"><span aria-hidden="true">＋</span> Nouveau projet</a>
+    <a class="btn btn-primary" href="mailto:bonjour@atelier.mg?subject=Nouveau%20projet">{{ icons.icon('plus', 16) }} Nouveau projet</a>
 </header>
 <section class="panel listing-panel">
     <div class="section-heading listing-heading">
         <div><p class="section-kicker">VUE D'ENSEMBLE</p><h2>Vos projets <span class="heading-count">{{ projets|length }}</span></h2></div>
         <div class="filters">
-            <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" placeholder="Rechercher un projet…" aria-label="Rechercher un projet" data-project-search></label>
+            <label class="search-box"><span aria-hidden="true">{{ icons.icon('search', 16) }}</span><input type="search" placeholder="Rechercher un projet…" aria-label="Rechercher un projet" data-project-search></label>
             <label class="select-wrap"><span class="sr-only">Filtrer par statut</span><select data-project-status><option value="all">Tous les statuts</option><option value="progress">En cours</option><option value="review">À valider</option><option value="pending">En attente</option><option value="done">Terminé</option></select></label>
         </div>
     </div>
     <div class="cards" data-project-list>
     {% for p in projets %}
         <article class="card project-card" data-project-card data-status="{{ p.statutCode }}" data-search="{{ (p.nom ~ ' ' ~ p.client)|lower }}">
-            <div class="card-top"><span class="project-logo logo-{{ p.couleur }}">{{ p.initiales }}</span><button class="icon-button" type="button" aria-label="Options pour {{ p.nom }}">···</button></div>
+            <div class="card-top"><span class="project-logo logo-{{ p.couleur }}">{{ p.initiales }}</span><button class="icon-button" type="button" aria-label="Options pour {{ p.nom }}">{{ icons.icon('ellipsis') }}</button></div>
             <span class="tag status-{{ p.statutCode }}"><i></i>{{ p.statut }}</span>
             <h3><a href="{{ path('app_projet_detail', {id: p.id}) }}">{{ p.nom }}</a></h3>
             <p class="card-client">{{ p.client }}</p>

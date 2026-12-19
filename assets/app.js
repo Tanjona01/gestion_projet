@@ -45,3 +45,32 @@ if (clientSearch) {
         emptyState.hidden = visibleCount > 0;
     });
 }
+
+const clientHomeLink = document.querySelector('[data-client-home-link]');
+const clientProjectsLink = document.querySelector('[data-client-projects-link]');
+const clientProjectsSection = document.getElementById('mes-projets');
+
+if (clientProjectsLink && clientProjectsSection) {
+    const projectsUrl = new URL(clientProjectsLink.href);
+    const updateClientNavigation = () => {
+        const projectsAreActive = window.location.hash === projectsUrl.hash;
+        clientProjectsLink.classList.toggle('on', projectsAreActive);
+        clientHomeLink?.classList.toggle('on', !projectsAreActive);
+    };
+
+    updateClientNavigation();
+    window.addEventListener('hashchange', updateClientNavigation);
+
+    clientProjectsLink.addEventListener('click', (event) => {
+        if (window.location.pathname !== projectsUrl.pathname) {
+            return;
+        }
+
+        event.preventDefault();
+        if (window.location.hash !== projectsUrl.hash) {
+            window.history.pushState(null, '', projectsUrl.hash);
+        }
+        clientProjectsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        updateClientNavigation();
+    });
+}

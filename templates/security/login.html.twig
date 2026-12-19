@@ -1,4 +1,5 @@
 {% extends 'security/base.html.twig' %}
+{% import 'components/icons.html.twig' as icons %}
 {% block title %}Connexion{% endblock %}
 {% block auth_content %}
     <div class="form-heading">
@@ -16,13 +17,13 @@
 
     <form class="auth-form" method="post" action="{{ path('app_login') }}">
         <label for="email">Adresse e-mail</label>
-        <div class="input-wrap"><span aria-hidden="true">✉</span><input id="email" type="email" name="email" value="{{ last_username }}" placeholder="vous@entreprise.com" autocomplete="email" required autofocus></div>
+        <div class="input-wrap"><span aria-hidden="true">{{ icons.icon('mail', 16) }}</span><input id="email" type="email" name="email" value="{{ last_username }}" placeholder="vous@entreprise.com" autocomplete="email" required autofocus></div>
 
         <div class="label-row"><label for="password">Mot de passe</label><span class="field-hint">8 caractères minimum</span></div>
-        <div class="input-wrap"><span aria-hidden="true">⌑</span><input id="password" type="password" name="password" placeholder="Votre mot de passe" autocomplete="current-password" required></div>
+        <div class="input-wrap"><span aria-hidden="true">{{ icons.icon('key-round', 16) }}</span><input id="password" type="password" name="password" placeholder="Votre mot de passe" autocomplete="current-password" required><button class="password-toggle" type="button" aria-label="Afficher le mot de passe" aria-controls="password" aria-pressed="false" data-password-toggle><span data-password-icon-show>{{ icons.icon('eye', 19) }}</span><span data-password-icon-hide hidden>{{ icons.icon('eye-off', 19) }}</span></button></div>
 
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-        <button class="auth-submit" type="submit">Se connecter <span aria-hidden="true">→</span></button>
+        <button class="auth-submit" type="submit">Se connecter {{ icons.icon('arrow-right', 15) }}</button>
     </form>
 
     <p class="auth-switch">Pas encore d'accès ? <a href="mailto:bonjour@atelier.mg">Demander une invitation</a></p>

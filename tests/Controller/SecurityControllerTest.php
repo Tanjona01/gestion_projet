@@ -36,9 +36,25 @@ class SecurityControllerTest extends WebTestCase
         $entityManager->flush();
     }
 
-    public function testAccountsWithoutAnExplicitRoleRemainProjectUsers(): void
+    public function testAccountsWithoutAnExplicitRoleAreDevelopers(): void
     {
-        self::assertSame(['ROLE_USER'], (new User('staff@example.com', 'Équipe Atelier'))->getRoles());
+        self::assertSame(['ROLE_DEVELOPER'], (new User('staff@example.com', 'Équipe Atelier'))->getRoles());
+    }
+
+    public function testDevelopersCanAccessProjectRoutes(): void
+    {
+        $developer = new User('developer@example.com', 'Développeur Atelier');
+        $developer->setRoles(['ROLE_DEVELOPER']);
+        $developer->setPassword('hashed-password');
+
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $entityManager->persist($developer);
+        $entityManager->flush();
+
+        $this->client->loginUser($developer);
+        $this->client->request('GET', '/projets');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('.help-card');
     }
 
     public function testAnonymousVisitorsAreRedirectedToLogin(): void
@@ -48,6 +64,10 @@ class SecurityControllerTest extends WebTestCase
         self::assertResponseRedirects('/connexion');
         $this->client->followRedirect();
         self::assertResponseIsSuccessful();
+        self::assertSelectorExists('body.auth-login-page');
+        self::assertSelectorExists('[data-password-toggle][aria-controls="password"]');
+        self::assertSelectorExists('[data-password-icon-show]:not([hidden])');
+        self::assertSelectorExists('[data-password-icon-hide][hidden]');
         self::assertSelectorTextContains('h2', 'Connectez-vous');
     }
 
@@ -92,7 +112,17 @@ class SecurityControllerTest extends WebTestCase
         self::assertSelectorTextContains('.user strong', 'Tanjona Rakoto');
         self::assertSelectorTextContains('.client-project-info h3', 'Application de réservation');
         self::assertSelectorCount(1, '.client-project-card');
+        self::assertSelectorExists('.help-card');
+        self::assertSelectorExists('[data-client-projects-link][href="/espace-client#mes-projets"]');
+        self::assertSelectorExists('#mes-projets');
         self::assertStringNotContainsString('Hôtel Ravinala', $this->client->getResponse()->getContent());
+
+        $this->client->request('GET', '/projets/1');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('h1', 'Application de réservation');
+
+        $this->client->request('GET', '/projets/2');
+        self::assertResponseStatusCodeSame(404);
 
         $this->client->request('GET', '/projets');
         self::assertResponseStatusCodeSame(403);

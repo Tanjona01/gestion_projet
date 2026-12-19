@@ -14,10 +14,16 @@ Créer un client, un projet et une invitation depuis la racine du projet :
 L'invitation est valable 7 jours et ne peut être utilisée qu'une fois. Le client
 crée son compte depuis ce lien puis se connecte sur /connexion.
 
+Créer un compte développeur ou administrateur depuis un terminal interactif :
+
+1. php bin/console app:team-user:create developpeur@atelier.mg "Nom complet" developer
+2. Saisir puis confirmer le mot de passe lorsqu'il est demandé.
+3. Pour un administrateur, remplacer `developer` par `admin`.
+
 Les comptes sont enregistrés avec un mot de passe haché dans la base configurée
 par DATABASE_URL. Les migrations associent les utilisateurs à un client et
 chaque projet à son client. Les inscriptions par invitation reçoivent ROLE_CLIENT ;
-les comptes existants sans rôle explicite restent des utilisateurs ROLE_USER.
+les comptes d'équipe utilisent ROLE_DEVELOPER et ROLE_ADMIN hérite de ce rôle.
 
 Le portail client n'affiche que les projets associés à son client en base.
 Les quatre projets de démonstration initiaux sont importés par la migration.

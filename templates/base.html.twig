@@ -1,3 +1,4 @@
+{% import 'components/icons.html.twig' as icons -%}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -7,7 +8,7 @@
     <title>{% block title %}Vue d'ensemble{% endblock %} · Atelier</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/gestion-projet.css') }}">
     {% block stylesheets %}{% endblock %}
 </head>
@@ -20,24 +21,26 @@
     {% if is_granted('ROLE_CLIENT') %}
         <p class="nav-label">ESPACE CLIENT</p>
         <nav aria-label="Navigation client">
-            <a href="{{ path('app_client_dashboard') }}" class="{{ app.request.attributes.get('_route') == 'app_client_dashboard' ? 'on' : '' }}"><span class="nav-icon">⌂</span>Mon espace</a>
-            <a href="{{ path('app_client_dashboard') }}#mes-projets"><span class="nav-icon">▦</span>Mes projets{% if app.user.client.projects|length > 0 %}<span class="nav-count">{{ app.user.client.projects|length }}</span>{% endif %}</a>
-            <a href="mailto:bonjour@atelier.mg"><span class="nav-icon">✉</span>Contacter l'équipe</a>
+            <a data-client-home-link href="{{ path('app_client_dashboard') }}" class="{{ app.request.attributes.get('_route') == 'app_client_dashboard' ? 'on' : '' }}"><span class="nav-icon">{{ icons.icon('gauge') }}</span>Mon espace</a>
+            <a data-client-projects-link href="{{ path('app_client_dashboard') }}#mes-projets"><span class="nav-icon">{{ icons.icon('folder') }}</span>Mes projets{% if app.user.client.projects|length > 0 %}<span class="nav-count">{{ app.user.client.projects|length }}</span>{% endif %}</a>
+            <a href="mailto:bonjour@atelier.mg"><span class="nav-icon">{{ icons.icon('mail') }}</span>Contacter l'équipe</a>
         </nav>
     {% else %}
         <p class="nav-label">MENU PRINCIPAL</p>
         <nav aria-label="Navigation principale">
-            <a href="{{ path('app_dashboard') }}" class="{{ app.request.attributes.get('_route') == 'app_dashboard' ? 'on' : '' }}"><span class="nav-icon">⌂</span>Vue d'ensemble</a>
-            <a href="{{ path('app_projets') }}" class="{{ app.request.attributes.get('_route') starts with 'app_projet' ? 'on' : '' }}"><span class="nav-icon">▦</span>Projets<span class="nav-count">4</span></a>
-            <a href="{{ path('app_clients') }}" class="{{ app.request.attributes.get('_route') == 'app_clients' ? 'on' : '' }}"><span class="nav-icon">♧</span>Clients</a>
+            <a href="{{ path('app_dashboard') }}" class="{{ app.request.attributes.get('_route') == 'app_dashboard' ? 'on' : '' }}"><span class="nav-icon">{{ icons.icon('gauge') }}</span>Mon espace</a>
+            <a href="{{ path('app_projets') }}" class="{{ app.request.attributes.get('_route') starts with 'app_projet' ? 'on' : '' }}"><span class="nav-icon">{{ icons.icon('folder') }}</span>Mes projets</a>
+            <a href="{{ path('app_clients') }}" class="{{ app.request.attributes.get('_route') == 'app_clients' ? 'on' : '' }}"><span class="nav-icon">{{ icons.icon('users-round') }}</span>Clients</a>
         </nav>
     {% endif %}
     <div class="side-bottom">
-        <div class="help-card"><span class="help-icon">?</span><strong>Besoin d'aide ?</strong><small>Notre équipe est là pour vous.</small><a href="mailto:bonjour@atelier.mg">Nous contacter <span aria-hidden="true">→</span></a></div>
+        {% if is_granted('ROLE_CLIENT') %}
+            <div class="help-card"><strong>Besoin d'aide ?</strong><small>Notre équipe est là pour vous.</small><a href="mailto:bonjour@atelier.mg">Nous contacter <span aria-hidden="true">{{ icons.icon('arrow-right', 14) }}</span></a></div>
+        {% endif %}
         <div class="user">
             <span class="avatar avatar-dark">TN</span>
             <span><strong>{{ app.user.fullName }}</strong><small>{{ is_granted('ROLE_CLIENT') ? 'Espace client' : 'Chef de projet' }}</small></span>
-            <a class="user-menu" href="{{ path('app_logout') }}" aria-label="Se déconnecter">↪</a>
+            <a class="user-menu" href="{{ path('app_logout') }}" aria-label="Se déconnecter">{{ icons.icon('log-out') }}</a>
         </div>
     </div>
 </aside>

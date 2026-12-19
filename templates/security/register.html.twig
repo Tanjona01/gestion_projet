@@ -1,4 +1,5 @@
 {% extends 'security/base.html.twig' %}
+{% import 'components/icons.html.twig' as icons %}
 {% block title %}Créer un compte{% endblock %}
 {% block auth_content %}
     <div class="form-heading">
@@ -16,19 +17,19 @@
 
     <form class="auth-form" method="post" action="{{ path('app_register', {token: app.request.get('token')}) }}">
         <label for="full_name">Nom complet</label>
-        <div class="input-wrap"><span aria-hidden="true">♙</span><input id="full_name" type="text" name="full_name" value="{{ full_name }}" placeholder="Ex. Tanjona Rakoto" autocomplete="name" maxlength="120" required autofocus></div>
+        <div class="input-wrap"><span aria-hidden="true">{{ icons.icon('user-round', 16) }}</span><input id="full_name" type="text" name="full_name" value="{{ full_name }}" placeholder="Ex. Tanjona Rakoto" autocomplete="name" maxlength="120" required autofocus></div>
 
         <label for="email">Adresse e-mail invitée</label>
-        <div class="input-wrap"><span aria-hidden="true">✉</span><input id="email" type="email" value="{{ email }}" autocomplete="email" readonly></div>
+        <div class="input-wrap"><span aria-hidden="true">{{ icons.icon('mail', 16) }}</span><input id="email" type="email" value="{{ email }}" autocomplete="email" readonly></div>
 
         <label for="password">Mot de passe <span class="field-hint">8 caractères minimum</span></label>
-        <div class="input-wrap"><span aria-hidden="true">⌑</span><input id="password" type="password" name="password" placeholder="Choisissez un mot de passe" autocomplete="new-password" minlength="8" required></div>
+        <div class="input-wrap"><span aria-hidden="true">{{ icons.icon('lock-keyhole', 16) }}</span><input id="password" type="password" name="password" placeholder="Choisissez un mot de passe" autocomplete="new-password" minlength="8" required></div>
 
         <label for="password_confirmation">Confirmer le mot de passe</label>
-        <div class="input-wrap"><span aria-hidden="true">⌑</span><input id="password_confirmation" type="password" name="password_confirmation" placeholder="Saisissez-le à nouveau" autocomplete="new-password" minlength="8" required></div>
+        <div class="input-wrap"><span aria-hidden="true">{{ icons.icon('lock-keyhole', 16) }}</span><input id="password_confirmation" type="password" name="password_confirmation" placeholder="Saisissez-le à nouveau" autocomplete="new-password" minlength="8" required></div>
 
         <input type="hidden" name="_token" value="{{ csrf_token('register') }}">
-        <button class="auth-submit" type="submit">Créer mon compte <span aria-hidden="true">→</span></button>
+        <button class="auth-submit" type="submit">Créer mon compte {{ icons.icon('arrow-right', 15) }}</button>
     </form>
 
     <p class="auth-switch">Vous avez déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a></p>
