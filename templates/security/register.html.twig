@@ -5,7 +5,7 @@
     <div class="form-heading">
         <span class="form-eyebrow">ESPACE CLIENT</span>
         <h2>Créer un compte</h2>
-        <p>Inscrivez-vous pour accéder aux projets de votre entreprise après association de votre compte.</p>
+        <p>Nous vérifierons votre adresse e-mail avant de créer votre compte client.</p>
     </div>
     {% if errors is not empty %}<div class="form-alert alert-error" role="alert"><strong>Vérifiez les informations saisies :</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
     <form class="auth-form" method="post" action="{{ path('app_register') }}">

@@ -167,7 +167,7 @@ class ProjectWorkflowController extends AbstractController
             $em->getRepository(ProjectStage::class)->findBy(['project' => $project]),
             static fn (ProjectStage $stage): bool => $stage->getId() !== $excludedStageId,
         ));
-        if ($includedStage?->getId() === null) $stages[] = $includedStage;
+        if ($includedStage !== null && $includedStage->getId() === null) $stages[] = $includedStage;
         if ($stages !== []) {
             $completed = count(array_filter($stages, static fn (ProjectStage $stage): bool => $stage->getStatus() === 'done'));
             $project->setProgress((int) round($completed * 100 / count($stages)));

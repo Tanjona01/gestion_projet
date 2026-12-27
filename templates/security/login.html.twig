@@ -27,4 +27,13 @@
     </form>
 
     <p class="auth-switch">Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte client</a></p>
+    <details class="verification-resend">
+        <summary>Je n’ai pas reçu le lien de vérification</summary>
+        <form class="verification-resend-form" method="post" action="{{ path('app_email_verify_resend') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('resend_verification') }}">
+            <label for="verification_email">Adresse e-mail du compte</label>
+            <div class="input-wrap"><span aria-hidden="true">{{ icons.icon('mail', 16) }}</span><input id="verification_email" type="email" name="email" value="{{ last_username }}" autocomplete="email" required></div>
+            <button class="auth-submit" type="submit">Renvoyer le lien</button>
+        </form>
+    </details>
 {% endblock %}

@@ -6,10 +6,17 @@ Lancer l'application depuis sa racine :
 
 Comptes
 -------
-Les clients creent leur compte sur /inscription avec leur prenom, nom, adresse
-e-mail et mot de passe. Un administrateur ou un assistant associe ensuite ce
-compte a l'entreprise dans la page Clients. Plusieurs comptes peuvent etre
-associes a la meme entreprise et consulter ses projets.
+Les clients commencent leur inscription sur /inscription avec leur prenom, nom,
+adresse e-mail et mot de passe. Le compte est cree uniquement apres confirmation
+de l'adresse par le lien recu par e-mail (valable 24 heures). Un administrateur
+ou un assistant associe ensuite ce compte a l'entreprise dans la page Clients.
+Plusieurs comptes peuvent etre associes a la meme entreprise et consulter ses
+projets. Le lien peut etre renvoye depuis la page de connexion.
+
+Pour envoyer les e-mails, definir MAILER_DSN et MAILER_FROM dans .env.local
+avec les parametres SMTP du compte expediteur. MAILER_DSN=null://null (valeur
+de developpement par defaut) n'envoie aucun message. Ne pas enregistrer de mot
+de passe SMTP dans le fichier .env partage.
 
 Les comptes d'equipe sont crees par commande, depuis un terminal interactif :
 1. php bin/console app:team-user:create dev@example.com "Nom complet" developer
@@ -25,8 +32,8 @@ Droits
   echeances, liens front-office/back-office et fichiers projet.
 - Assistant : gestion des clients, mise a jour de l'etat et de l'avancement,
   telechargement et import de rapports.
-- Client : consultation des projets de son entreprise et telechargement du code
-  source importe pour ces projets.
+- Client : consultation des projets de son entreprise et telechargement des
+  rapports, archives de code source et sauvegardes de base de donnees importes.
 
 Projets et fichiers
 -------------------

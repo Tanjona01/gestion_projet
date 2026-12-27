@@ -760,6 +760,38 @@ body.auth-page.auth-login-page {
     color: #ffb703;
 }
 
+.verification-resend {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid #3a4050;
+    color: #d8dee8;
+    font-size: 12px;
+}
+
+.verification-resend summary {
+    width: fit-content;
+    color: #f1f5f9;
+    cursor: pointer;
+    font-weight: 650;
+}
+
+.verification-resend-form {
+    display: grid;
+    gap: 9px;
+    margin-top: 14px;
+}
+
+.verification-resend-form label {
+    color: #f1f5f9;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.verification-resend-form .auth-submit {
+    min-height: 40px;
+    margin-top: 2px;
+}
+
 @media (max-width: 600px) {
     .auth-login-page .auth-layout {
         padding: 12px;

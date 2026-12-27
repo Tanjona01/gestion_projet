@@ -17,6 +17,7 @@ security:
         main:
             lazy: true
             provider: app_user_provider
+            user_checker: App\Security\ClientEmailVerifiedUserChecker
             form_login:
                 login_path: app_login
                 check_path: app_login
@@ -40,6 +41,7 @@ security:
     # Note: Only the *first* access control that matches will be used
     access_control:
         - { path: ^/(connexion|inscription(?:/|$)), roles: PUBLIC_ACCESS }
+        - { path: ^/verification-email(?:/|$), roles: PUBLIC_ACCESS }
         - { path: ^/espace-client$, roles: ROLE_CLIENT }
         - { path: ^/projets/\d+$, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/clients(?:/|$), roles: ROLE_ASSISTANT }

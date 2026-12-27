@@ -10,6 +10,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'app_user')]
+#[ORM\UniqueConstraint(name: 'UNIQ_APP_USER_EMAIL_VERIFICATION_TOKEN', columns: ['email_verification_token'])]
 #[ORM\Index(name: 'IDX_APP_USER_CLIENT', columns: ['client_id'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
@@ -36,6 +37,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $emailVerified = true;
+
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $emailVerificationToken = null;
+
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $emailVerificationExpiresAt = null;
 
     public function __construct(string $email, string $fullName)
     {
@@ -111,6 +121,40 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setPassword(string $password): void
     {
         $this->password = $password;
+    }
+
+    public function isEmailVerified(): bool
+    {
+        return $this->emailVerified;
+    }
+
+    public function setEmailVerified(bool $emailVerified): void
+    {
+        $this->emailVerified = $emailVerified;
+    }
+
+    public function getEmailVerificationToken(): ?string
+    {
+        return $this->emailVerificationToken;
+    }
+
+    public function getEmailVerificationExpiresAt(): ?\DateTimeImmutable
+    {
+        return $this->emailVerificationExpiresAt;
+    }
+
+    public function setEmailVerification(string $tokenHash, \DateTimeImmutable $expiresAt): void
+    {
+        $this->emailVerified = false;
+        $this->emailVerificationToken = $tokenHash;
+        $this->emailVerificationExpiresAt = $expiresAt;
+    }
+
+    public function markEmailVerified(): void
+    {
+        $this->emailVerified = true;
+        $this->emailVerificationToken = null;
+        $this->emailVerificationExpiresAt = null;
     }
 
     public function eraseCredentials(): void
