@@ -1,29 +1,44 @@
-Gestion de projets – Atelier
+Gestion de projets - Atelier
 
-Lancer l'application depuis la racine du projet :
+Lancer l'application depuis sa racine :
 1. symfony serve
 2. Ouvrir http://127.0.0.1:8000
 
-Créer un client, un projet et une invitation depuis la racine du projet :
+Comptes
+-------
+Les clients creent leur compte sur /inscription avec leur prenom, nom, adresse
+e-mail et mot de passe. Un administrateur ou un assistant associe ensuite ce
+compte a l'entreprise dans la page Clients. Plusieurs comptes peuvent etre
+associes a la meme entreprise et consulter ses projets.
 
-1. php bin/console app:client:create "Nom de l'entreprise"
-2. php bin/console app:project:create ID_CLIENT "Nom du projet" 2027-01-15
-3. php bin/console app:client:invite contact@entreprise.com ID_CLIENT
-4. Transmettre le lien /inscription/TOKEN affiché par la commande au contact.
+Les comptes d'equipe sont crees par commande, depuis un terminal interactif :
+1. php bin/console app:team-user:create dev@example.com "Nom complet" developer
+2. php bin/console app:team-user:create assistant@example.com "Nom complet" assistant
+3. php bin/console app:team-user:create admin@example.com "Nom complet" admin
+4. Saisir puis confirmer le mot de passe lorsqu'il est demande.
 
-L'invitation est valable 7 jours et ne peut être utilisée qu'une fois. Le client
-crée son compte depuis ce lien puis se connecte sur /connexion.
+Droits
+------
+- Admin : gestion des clients et projets, affectation des developpeurs, etats,
+  dates, liens de previsualisation et fichiers.
+- Developpeur : gestion des projets qui lui sont affectes, etapes, avancement,
+  echeances, liens front-office/back-office et fichiers projet.
+- Assistant : gestion des clients, mise a jour de l'etat et de l'avancement,
+  telechargement et import de rapports.
+- Client : consultation des projets de son entreprise et telechargement du code
+  source importe pour ces projets.
 
-Créer un compte développeur ou administrateur depuis un terminal interactif :
+Projets et fichiers
+-------------------
+Les etats sont En attente, En cours, Beta, Termine et Abandonne. Terminer un
+projet enregistre sa date de fin. Les etapes ordonnees calculent aussi le
+pourcentage d'avancement.
 
-1. php bin/console app:team-user:create developpeur@atelier.mg "Nom complet" developer
-2. Saisir puis confirmer le mot de passe lorsqu'il est demandé.
-3. Pour un administrateur, remplacer `developer` par `admin`.
+Le rapport texte peut etre telecharge depuis chaque projet. Les rapports, les
+archives de code source et les sauvegardes de base de donnees sont importes dans
+var/project-files, hors du repertoire public. Les fichiers sont proposes au
+telechargement selon le role. Une archive n'est pas executee et un dump SQL
+n'est pas restaure automatiquement.
 
-Les comptes sont enregistrés avec un mot de passe haché dans la base configurée
-par DATABASE_URL. Les migrations associent les utilisateurs à un client et
-chaque projet à son client. Les inscriptions par invitation reçoivent ROLE_CLIENT ;
-les comptes d'équipe utilisent ROLE_DEVELOPER et ROLE_ADMIN hérite de ce rôle.
-
-Le portail client n'affiche que les projets associés à son client en base.
-Les quatre projets de démonstration initiaux sont importés par la migration.
+La base utilise DATABASE_URL. Appliquer les changements de schema avec :
+php bin/console doctrine:migrations:migrate

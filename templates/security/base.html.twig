@@ -19,12 +19,6 @@
             <span class="intro-kicker"><i></i> VOTRE ESPACE DE TRAVAIL</span>
             <h1>Les beaux projets<br>se construisent <em>ensemble.</em></h1>
             <p>Un espace unique pour suivre vos projets, échanger avec vos clients et transformer vos idées en réalisations.</p>
-            <div class="project-preview">
-                <div class="preview-top"><span class="preview-mark">HR</span><span><strong>Site vitrine Hôtel Ravinala</strong><small>Refonte &amp; identité digitale</small></span><span class="preview-check">{{ icons.icon('check', 13) }}</span></div>
-                <div class="preview-progress-label"><span>Avancement du projet</span><strong>65%</strong></div>
-                <div class="preview-track"><i></i></div>
-                <div class="preview-bottom"><span><i></i> En cours</span><span>Mis à jour aujourd'hui</span></div>
-            </div>
             <div class="intro-quote"><span>“</span><p>Une meilleure collaboration commence par une vision claire.</p></div>
         </div>
     </section>
@@ -36,6 +30,6 @@
         <footer class="auth-footer"><span>© {{ 'now'|date('Y') }} Atelier</span><a href="mailto:bonjour@atelier.mg">Besoin d'aide ?</a></footer>
     </section>
 </main>
-{% block javascripts %}{{ importmap('auth') }}{% endblock %}
+{% block javascripts %}{{ importmap('app') }}{% endblock %}
 </body>
 </html>

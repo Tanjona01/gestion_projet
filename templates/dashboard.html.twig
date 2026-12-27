@@ -4,34 +4,34 @@
 {% block body %}
 <header class="page-header">
     <div>
-        <p class="eyebrow">ESPACE DE TRAVAIL <span class="eyebrow-dot"></span> TABLEAU DE BORD</p>
-        <h1>Bonjour {{ app.user.fullName|split(' ')|first }} <span class="wave">{{ icons.icon('sparkles', 18) }}</span></h1>
-        <p class="page-subtitle">Voici ce qui se passe sur vos projets aujourd'hui.</p>
+        <p class="eyebrow">ESPACE DE TRAVAIL · TABLEAU DE BORD</p>
+        <h1>Bonjour {{ app.user.fullName|split(' ')|first }}</h1>
+        <p class="page-subtitle">Suivi des projets, des échéances et des dernières modifications.</p>
     </div>
-    <a class="btn btn-primary" href="{{ path('app_projets') }}">{{ icons.icon('plus', 16) }} Nouveau projet</a>
+    {% if is_granted('ROLE_ADMIN') %}<a class="btn btn-primary" href="{{ path('app_projets') }}#creation-projet">{{ icons.icon('plus', 16) }} Nouveau projet</a>{% endif %}
 </header>
 
 <section class="stats" aria-label="Indicateurs des projets">
     <article class="stat-card">
-        <div class="stat-top"><span class="stat-icon icon-lilac">{{ icons.icon('chart-spline') }}</span><span class="stat-trend">{{ icons.icon('trending-up', 12) }} 12%</span></div>
+        <div class="stat-top"><span class="stat-icon icon-lilac">{{ icons.icon('chart-spline') }}</span></div>
         <p class="stat-label">Projets actifs</p><div class="stat-value">{{ activeCount }} <span>projets</span></div>
-        <div class="stat-foot"><span class="mini-avatars"><i>TN</i><i>AR</i><i>MV</i></span><span>dans votre équipe</span></div>
+        <div class="stat-foot"><span>Projets non terminés</span></div>
     </article>
     <article class="stat-card">
-        <div class="stat-top"><span class="stat-icon icon-peach">{{ icons.icon('chart-pie') }}</span><span class="stat-note">Ce mois-ci</span></div>
-        <p class="stat-label">À valider</p><div class="stat-value">{{ reviewCount }} <span>projets</span></div>
+        <div class="stat-top"><span class="stat-icon icon-peach">{{ icons.icon('chart-pie') }}</span></div>
+        <p class="stat-label">En bêta</p><div class="stat-value">{{ reviewCount }} <span>projets</span></div>
         <div class="stat-foot"><span class="foot-dot dot-orange"></span><span>En attente de votre retour</span></div>
     </article>
     <article class="stat-card">
-        <div class="stat-top"><span class="stat-icon icon-mint">{{ icons.icon('badge-check') }}</span><span class="stat-trend">+2</span></div>
+        <div class="stat-top"><span class="stat-icon icon-mint">{{ icons.icon('badge-check') }}</span></div>
         <p class="stat-label">Terminés</p><div class="stat-value">{{ doneCount }} <span>projets</span></div>
-        <div class="stat-foot"><span class="foot-dot dot-green"></span><span>Très bon rythme, continuez !</span></div>
+        <div class="stat-foot"><span>Projets terminés</span></div>
     </article>
     <article class="stat-card stat-highlight">
         <div class="stat-top"><span class="stat-icon icon-white">{{ icons.icon('rotate-cw-clock') }}</span><span class="stat-note">Moyenne globale</span></div>
         <p class="stat-label">Avancement moyen</p><div class="stat-value">{{ averageProgress }}<span class="percent">%</span></div>
         <div class="overall-track"><i style="width: {{ averageProgress }}%"></i></div>
-        <div class="stat-foot"><span>+8% ce trimestre</span>{{ icons.icon('trending-up', 13) }}</div>
+        <div class="stat-foot"><span>Sur l'ensemble des projets</span></div>
     </article>
 </section>
 
@@ -61,16 +61,12 @@
 
     <section class="panel activity-panel">
         <div class="section-heading">
-            <div><p class="section-kicker">RESTEZ À JOUR</p><h2>Activité récente</h2></div>
-            <button class="icon-button" type="button" aria-label="Plus d'options">{{ icons.icon('ellipsis') }}</button>
+            <div><p class="section-kicker">JOURNAL</p><h2>Activité récente</h2></div>
         </div>
         <div class="activity-list">
-            <article class="activity-item"><span class="activity-avatar activity-violet">TV</span><div><p><strong>Tsiky Voyages</strong> a commenté le projet <a href="{{ path('app_projet_detail', {id: 2}) }}">Application de réservation</a></p><time>Il y a 24 minutes</time></div></article>
-            <article class="activity-item"><span class="activity-avatar activity-green">{{ icons.icon('check', 13) }}</span><div><p>Le livrable <strong>Charte graphique</strong> a été approuvé par Vanille Export.</p><time>Il y a 2 heures</time></div></article>
-            <article class="activity-item"><span class="activity-avatar activity-blue">AR</span><div><p><strong>Ando R.</strong> a ajouté une nouvelle version au site Hôtel Ravinala.</p><time>Hier, à 16:42</time></div></article>
-            <article class="activity-item"><span class="activity-avatar activity-orange">{{ icons.icon('plus', 13) }}</span><div><p>Vous avez créé le projet <strong>Boutique en ligne</strong>.</p><time>Hier, à 10:18</time></div></article>
+            {% for activity in activities %}<article class="activity-item"><span class="activity-avatar activity-blue">{{ icons.icon('clock-3', 13) }}</span><div><p>{{ activity.description }}</p><time>{{ activity.createdAt|date('d/m/Y à H:i') }}</time></div></article>{% else %}<p class="empty-state">Aucune modification enregistrée pour le moment.</p>{% endfor %}
         </div>
-        <a class="activity-link" href="{{ path('app_projets') }}">Consulter toute l'activité <span aria-hidden="true">{{ icons.icon('arrow-right', 14) }}</span></a>
+        <a class="activity-link" href="{{ path('app_activite') }}">Tout l'historique <span aria-hidden="true">{{ icons.icon('arrow-right', 14) }}</span></a>
     </section>
 </div>
 {% endblock %}

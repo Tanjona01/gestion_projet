@@ -1,4 +1,19 @@
 import './bootstrap.js';
+import './auth.js';
+
+const companySelect = document.querySelector('[data-company-select]');
+const newCompanyField = document.querySelector('[data-new-company]');
+if (companySelect && newCompanyField) {
+    const toggleCompany = () => {
+        const isNew = companySelect.value === '__new__';
+        newCompanyField.hidden = !isNew;
+        const input = newCompanyField.querySelector('input');
+        input.required = isNew;
+        if (!isNew) input.value = '';
+    };
+    companySelect.addEventListener('change', toggleCompany);
+    toggleCompany();
+}
 
 const projectSearch = document.querySelector('[data-project-search]');
 const projectStatus = document.querySelector('[data-project-status]');
@@ -74,3 +89,4 @@ if (clientProjectsLink && clientProjectsSection) {
         updateClientNavigation();
     });
 }
+

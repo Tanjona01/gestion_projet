@@ -3,7 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Repository\ClientInvitationRepository;
+use App\Entity\SiteActivity;
 use App\Repository\UserRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,87 +28,68 @@ class SecurityController extends AbstractController
     #[Route('/connexion', name: 'app_login')]
     public function login(AuthenticationUtils $authenticationUtils): Response
     {
-        if ($this->getUser() !== null) {
-            return $this->redirectToRoute('app_dashboard');
-        }
-
+        if ($this->getUser() !== null) return $this->redirectToRoute('app_dashboard');
         return $this->render('security/login.html.twig', [
             'last_username' => $authenticationUtils->getLastUsername(),
             'error' => $authenticationUtils->getLastAuthenticationError(),
         ]);
     }
 
-    #[Route('/inscription/{token}', name: 'app_register', requirements: ['token' => '[A-Za-z0-9_-]{43}'], methods: ['GET', 'POST'])]
-    public function register(
-        Request $request,
-        string $token,
-        ClientInvitationRepository $invitations,
-        UserRepository $users,
-        EntityManagerInterface $entityManager,
-        UserPasswordHasherInterface $passwordHasher,
-        CsrfTokenManagerInterface $csrfTokenManager,
-    ): Response {
-        if ($this->getUser() !== null) {
-            return $this->redirectToRoute('app_dashboard');
-        }
+    #[Route('/inscription', name: 'app_register', methods: ['GET', 'POST'])]
+    public function register(Request $request, UserRepository $users, EntityManagerInterface $entityManager, UserPasswordHasherInterface $passwordHasher, CsrfTokenManagerInterface $csrfTokenManager): Response
+    {
+        if ($this->getUser() !== null) return $this->redirectToRoute('app_dashboard');
 
-        $invitation = $invitations->findOneBy(['tokenHash' => hash('sha256', $token)]);
-        if ($invitation === null || !$invitation->isUsableAt(new \DateTimeImmutable())) {
-            throw $this->createNotFoundException('This client invitation is invalid or has expired.');
-        }
-
-        $fullName = '';
-        $email = $invitation->getEmail();
+        $firstName = '';
+        $lastName = '';
+        $email = '';
         $errors = [];
-
         if ($request->isMethod('POST')) {
-            $fullName = trim($request->request->getString('full_name'));
+            $firstName = trim($request->request->getString('first_name'));
+            $lastName = trim($request->request->getString('last_name'));
+            $email = strtolower(trim($request->request->getString('email')));
             $password = $request->request->getString('password');
             $passwordConfirmation = $request->request->getString('password_confirmation');
-            $token = $request->request->getString('_token');
 
-            if (!$csrfTokenManager->isTokenValid(new CsrfToken('register', $token))) {
-                $errors[] = 'Votre session a expiré. Rechargez la page puis réessayez.';
-            }
-            if ($fullName === '' || (new UnicodeString($fullName))->length() > 120) {
-                $errors[] = 'Saisissez votre nom (120 caractères maximum).';
-            }
-            if ($users->findOneBy(['email' => $email]) !== null) {
-                $errors[] = 'Un compte existe déjà avec cette adresse e-mail.';
-            }
-            if ((new UnicodeString($password))->length() < 8 || \strlen($password) > 4096) {
-                $errors[] = 'Votre mot de passe doit contenir au moins 8 caractères.';
-            } elseif ($password !== $passwordConfirmation) {
-                $errors[] = 'Les mots de passe ne correspondent pas.';
-            }
+            if (!$csrfTokenManager->isTokenValid(new CsrfToken('register', $request->request->getString('_token')))) $errors[] = 'Votre session a expiré. Rechargez la page puis réessayez.';
+            if ($firstName === '' || (new UnicodeString($firstName))->length() > 60) $errors[] = 'Saisissez un prénom valide (60 caractères maximum).';
+            if ($lastName === '' || (new UnicodeString($lastName))->length() > 60) $errors[] = 'Saisissez un nom valide (60 caractères maximum).';
+            $fullName = trim($firstName.' '.$lastName);
+            if ((new UnicodeString($fullName))->length() > 120) $errors[] = 'Le nom complet ne peut pas dépasser 120 caractères.';
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL) || (new UnicodeString($email))->length() > 180) $errors[] = 'Saisissez une adresse e-mail valide.';
+            if ($email !== '' && $users->findOneBy(['email' => $email]) !== null) $errors[] = 'Un compte existe déjà avec cette adresse e-mail.';
+            if ((new UnicodeString($password))->length() < 8 || strlen($password) > 4096) $errors[] = 'Votre mot de passe doit contenir au moins 8 caractères.';
+            elseif ($password !== $passwordConfirmation) $errors[] = 'Les mots de passe ne correspondent pas.';
 
             if ($errors === []) {
                 $user = new User($email, $fullName);
-                $user->setClient($invitation->getClient());
                 $user->setRoles(['ROLE_CLIENT']);
                 $user->setPassword($passwordHasher->hashPassword($user, $password));
                 $entityManager->persist($user);
-                $invitation->markUsedAt(new \DateTimeImmutable());
-
+                $entityManager->persist(new SiteActivity('Création du compte client « '.$fullName.' »'));
                 try {
                     $entityManager->flush();
                 } catch (UniqueConstraintViolationException) {
                     $errors[] = 'Un compte existe déjà avec cette adresse e-mail.';
                 }
-
                 if ($errors === []) {
-                    $this->addFlash('success', 'Votre compte client est prêt. Connectez-vous pour retrouver vos projets.');
-
+                    $this->addFlash('success', 'Votre compte client est créé. L’équipe pourra ensuite l’associer à votre entreprise.');
                     return $this->redirectToRoute('app_login');
                 }
             }
         }
 
         return $this->render('security/register.html.twig', [
-            'full_name' => $fullName,
+            'first_name' => $firstName,
+            'last_name' => $lastName,
             'email' => $email,
-            'client_name' => $invitation->getClient()->getName(),
             'errors' => $errors,
         ], new Response(status: $errors === [] ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY));
+    }
+
+    #[Route('/inscription/{token}', name: 'app_register_invitation_legacy', requirements: ['token' => '[A-Za-z0-9_-]{43}'], methods: ['GET', 'POST'])]
+    public function legacyInvitation(string $token): Response
+    {
+        return $this->redirectToRoute('app_register');
     }
 }

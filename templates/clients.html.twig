@@ -3,31 +3,39 @@
 {% block title %}Clients{% endblock %}
 {% block body %}
 <header class="page-header compact-header">
-    <div><p class="eyebrow">ESPACE DE TRAVAIL <span class="eyebrow-dot"></span> RELATIONS</p><h1>Vos clients</h1><p class="page-subtitle">Chaque client et ses projets sont regroupés dans un espace dédié.</p></div>
-    <a class="btn btn-primary" href="mailto:bonjour@atelier.mg?subject=Ajouter%20un%20client">{{ icons.icon('plus', 16) }} Ajouter un client</a>
+    <div><p class="eyebrow">ESPACE DE TRAVAIL <span class="eyebrow-dot"></span> RELATIONS CLIENTS</p><h1>Entreprises clientes</h1><p class="page-subtitle">Gérez les entreprises et les comptes qui consultent leurs projets.</p></div>
+    <a class="btn btn-primary" href="#creer-client">{{ icons.icon('plus', 16) }} Ajouter une entreprise</a>
 </header>
-<section class="panel directory-panel">
-    <div class="section-heading directory-heading">
-        <div><p class="section-kicker">CARNET D'ADRESSES</p><h2>Liste des clients <span class="heading-count">{{ clients|length }}</span></h2></div>
-        <label class="search-box"><span aria-hidden="true">{{ icons.icon('search', 16) }}</span><input type="search" placeholder="Rechercher un client…" aria-label="Rechercher un client" data-client-search></label>
-    </div>
-    <div class="table-wrap">
-        <table class="project-table client-table">
-            <thead><tr><th>CLIENT</th><th>PROJETS</th><th>PROJET ASSOCIÉ</th><th></th></tr></thead>
-            <tbody>
-            {% for client in clients %}
-                <tr data-client-row data-search="{{ client.client|lower }}">
-                    <td><span class="project-name"><span class="project-logo logo-violet">CL</span><span><strong>{{ client.client }}</strong><small>Compte client</small></span></span></td>
-                    <td>{{ client.nombreProjets }}</td>
-                    <td>{% if client.projectId %}<a class="client-project-link" href="{{ path('app_projet_detail', {id: client.projectId}) }}">{{ client.projet }}</a>{% else %}<span class="meta">Aucun projet associé</span>{% endif %}</td>
-                    <td>{% if client.projectId %}<a class="row-arrow" href="{{ path('app_projet_detail', {id: client.projectId}) }}" aria-label="Voir le projet {{ client.projet }}">{{ icons.icon('arrow-right', 15) }}</a>{% endif %}</td>
-                </tr>
-            {% else %}
-                <tr><td colspan="4" class="empty-state">Aucun client n'a encore été créé.</td></tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    <p class="empty-state" data-client-empty hidden>Aucun client ne correspond à votre recherche.</p>
+{% for message in app.flashes('success') %}<p class="form-success project-flash">{{ message }}</p>{% endfor %}
+{% for message in app.flashes('error') %}<p class="form-error project-flash">{{ message }}</p>{% endfor %}
+{% for error in errors %}<p class="form-error project-flash">{{ error }}</p>{% endfor %}
+
+<section class="panel client-create-panel" id="creer-client">
+    <div class="section-heading"><div><p class="section-kicker">NOUVELLE ENTREPRISE</p><h2>Créer et associer des comptes</h2></div></div>
+    <form class="client-manage-form" method="post" action="{{ path('app_clients') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('client_create') }}">
+        <label>Nom de l’entreprise<input name="name" maxlength="180" required value="{{ form.name }}"></label>
+        <fieldset><legend>Comptes clients à associer</legend>
+            {% for account in availableAccounts %}{% if account.client is null %}<label class="account-choice"><input type="checkbox" name="user_ids[]" value="{{ account.id }}" {{ account.id in form.user_ids ? 'checked' : '' }}><span><strong>{{ account.fullName }}</strong><small>{{ account.email }}</small></span></label>{% endif %}{% else %}<p>Aucun compte client à associer. Les clients peuvent créer leur compte depuis la page de connexion.</p>{% endfor %}
+        </fieldset>
+        <button class="btn btn-primary" type="submit">Créer l’entreprise</button>
+    </form>
+</section>
+
+<section class="client-management-list" aria-label="Entreprises clientes">
+{% for client in clients %}
+    <article class="panel client-management-card">
+        <div class="client-management-heading"><span class="project-logo logo-violet">{{ client.name|slice(0, 2)|upper }}</span><div><h2>{{ client.name }}</h2><p>{{ client.projects|length }} projet{{ client.projects|length == 1 ? '' : 's' }} · {{ client.users|length }} compte{{ client.users|length == 1 ? '' : 's' }}</p></div></div>
+        <form class="client-manage-form client-edit-form" method="post" action="{{ path('app_client_modifier', {id: client.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('client_edit_' ~ client.id) }}">
+            <label>Nom de l’entreprise<input name="name" maxlength="180" required value="{{ client.name }}"></label>
+            <fieldset><legend>Comptes associés à cette entreprise</legend>
+                {% for account in availableAccounts %}<label class="account-choice"><input type="checkbox" name="user_ids[]" value="{{ account.id }}" {{ account.client and account.client.id == client.id ? 'checked' : '' }} {{ account.client and account.client.id != client.id ? 'disabled' : '' }}><span><strong>{{ account.fullName }}</strong><small>{{ account.email }}{% if account.client and account.client.id != client.id %} · Associé à {{ account.client.name }}{% endif %}</small></span></label>{% else %}<p>Aucun compte client enregistré.</p>{% endfor %}
+            </fieldset>
+            <div class="client-form-actions"><button class="btn btn-secondary" type="submit">Enregistrer les modifications</button></div>
+        </form>
+        {% if is_granted('ROLE_ASSISTANT') and client.projects is empty %}<form class="client-delete-form" method="post" action="{{ path('app_client_supprimer', {id: client.id}) }}" onsubmit="return confirm('Supprimer cette entreprise ?')"><input type="hidden" name="_token" value="{{ csrf_token('client_delete_' ~ client.id) }}"><button class="btn-danger-text" type="submit">Supprimer l’entreprise</button></form>{% elseif client.projects is not empty %}<p class="client-delete-note">Cette entreprise ne peut pas être supprimée tant qu’elle possède des projets.</p>{% endif %}
+    </article>
+{% else %}<section class="panel empty-state">Aucune entreprise cliente enregistrée.</section>{% endfor %}
 </section>
 {% endblock %}

@@ -50,9 +50,24 @@ class Client
         return $this->name;
     }
 
+    public function setName(string $name): void { $this->name = trim($name); }
+
     /** @return Collection<int, Project> */
     public function getProjects(): Collection
     {
         return $this->projects;
+    }
+
+    /** @return Collection<int, User> */
+    public function getUsers(): Collection { return $this->users; }
+    public function addUser(User $user): void
+    {
+        if (!$this->users->contains($user)) $this->users->add($user);
+        if ($user->getClient() !== $this) $user->setClient($this);
+    }
+    public function removeUser(User $user): void
+    {
+        $this->users->removeElement($user);
+        if ($user->getClient() === $this) $user->setClient(null);
     }
 }

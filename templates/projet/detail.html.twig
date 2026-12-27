@@ -2,34 +2,105 @@
 {% import 'components/icons.html.twig' as icons %}
 {% block title %}{{ projet.nom }}{% endblock %}
 {% block body %}
-<header class="detail-header">
-    <div><a href="{{ path('app_projets') }}" class="back-link"><span aria-hidden="true">{{ icons.icon('arrow-left', 14) }}</span> Tous les projets</a>
-        <div class="detail-title-row"><span class="project-logo logo-{{ projet.couleur }}">{{ projet.initiales }}</span><div><h1>{{ projet.nom }}</h1><p class="page-subtitle">{{ projet.client }} <span class="eyebrow-dot"></span> Mis à jour aujourd'hui</p></div></div>
+<header class="detail-header project-detail-hero">
+    <div>
+        <a href="{{ path('app_projets') }}" class="back-link"><span aria-hidden="true">{{ icons.icon('arrow-left', 14) }}</span> Tous les projets</a>
+        <div class="detail-title-row"><span class="project-logo logo-{{ projet.couleur }}">{{ projet.initiales }}</span><div><p class="section-kicker">{{ projet.client }}</p><h1>{{ projet.nom }}</h1></div></div>
     </div>
-    <a class="btn btn-secondary" href="mailto:{{ 'bonjour@atelier.mg' }}?subject={{ projet.nom|url_encode }}">Partager une mise à jour {{ icons.icon('arrow-up-right', 14) }}</a>
+    <a class="btn btn-secondary" href="{{ path('app_projet_rapport', {id: projet.id}) }}">{{ icons.icon('download', 16) }} Télécharger le rapport</a>
 </header>
-<section class="detail-stats">
+{% for message in app.flashes('success') %}<p class="form-success project-flash">{{ message }}</p>{% endfor %}
+{% for message in app.flashes('error') %}<p class="form-error project-flash">{{ message }}</p>{% endfor %}
+
+<section class="detail-stats project-date-stats" aria-label="Dates et état du projet">
     <article class="detail-stat"><span class="detail-stat-icon icon-lilac">{{ icons.icon('clock-3') }}</span><span><small>STATUT</small><span class="tag status-{{ projet.statutCode }}"><i></i>{{ projet.statut }}</span></span></article>
-    <article class="detail-stat"><span class="detail-stat-icon icon-mint">{{ icons.icon('chart-line') }}</span><span><small>AVANCEMENT</small><strong>{{ projet.avancement }}%</strong></span></article>
-    <article class="detail-stat"><span class="detail-stat-icon icon-peach">{{ icons.icon('calendar-days') }}</span><span><small>DATE DE LIVRAISON</small><strong>{{ projet.echeance }}</strong></span></article>
-    <article class="detail-stat"><span class="detail-stat-icon icon-blue">{{ icons.icon('users-round') }}</span><span><small>ÉQUIPE</small><span class="mini-avatars">{% for member in projet.equipe %}<i>{{ member }}</i>{% endfor %}</span></span></article>
+    <article class="detail-stat"><span class="detail-stat-icon icon-peach">{{ icons.icon('calendar-days') }}</span><span><small>CRÉÉ LE</small><strong>{{ projet.createdAt|date('d/m/Y') }}</strong></span></article>
+    <article class="detail-stat"><span class="detail-stat-icon icon-blue">{{ icons.icon('calendar-clock') }}</span><span><small>DATE LIMITE</small><strong>{{ projet.echeance }}</strong></span></article>
+    <article class="detail-stat"><span class="detail-stat-icon icon-mint">{{ icons.icon('circle-check') }}</span><span><small>DATE DE FIN</small><strong>{{ projet.finishedAt ? projet.finishedAt|date('d/m/Y') : (projet.statutCode == 'done' ? 'Non renseignée' : 'En cours') }}</strong></span></article>
 </section>
-<div class="detail-grid">
-    <section class="panel deliverables-panel">
-        <div class="section-heading"><div><p class="section-kicker">PLAN DE TRAVAIL</p><h2>Étapes du projet <span class="heading-count">3/5</span></h2></div><button class="icon-button" type="button" aria-label="Plus d'options">{{ icons.icon('ellipsis') }}</button></div>
-        <ol class="timeline">
-            <li class="timeline-done"><span class="timeline-marker">{{ icons.icon('check', 13) }}</span><div><strong>Cadrage &amp; cahier des charges</strong><small>Validé le 02 déc. 2026</small></div><span class="timeline-state">Terminé</span></li>
-            <li class="timeline-done"><span class="timeline-marker">{{ icons.icon('check', 13) }}</span><div><strong>Identité visuelle</strong><small>Validée le 08 déc. 2026</small></div><span class="timeline-state">Terminé</span></li>
-            <li class="timeline-current"><span class="timeline-marker">3</span><div><strong>Conception &amp; développement</strong><small>En cours · dernière mise à jour aujourd'hui</small></div><span class="timeline-state">En cours</span></li>
-            <li><span class="timeline-marker">4</span><div><strong>Retours &amp; ajustements</strong><small>À démarrer</small></div></li>
-            <li><span class="timeline-marker">5</span><div><strong>Livraison finale</strong><small>Prévue le {{ projet.echeance }}</small></div></li>
+
+{% if is_granted('ROLE_DEVELOPER') or is_granted('ROLE_ASSISTANT') %}
+<section class="panel project-edit-panel">
+    <div class="section-heading"><div><p class="section-kicker">SUIVI</p><h2>{{ is_granted('ROLE_ASSISTANT') and not is_granted('ROLE_DEVELOPER') ? 'Avancement du projet' : 'Dates et avancement' }}</h2></div></div>
+    <form class="project-edit-form" method="post" action="{{ path('app_projet_modifier', {id: projet.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('project_edit_' ~ projet.id) }}">
+        {% if is_granted('ROLE_DEVELOPER') %}<label>Nom du projet<input name="name" maxlength="180" required value="{{ projet.nom }}"></label>{% endif %}
+        {% if is_granted('ROLE_ADMIN') %}<label>Entreprise cliente<select name="client_id" required>{% for client in clients %}<option value="{{ client.id }}" {{ client.id == projet.clientId ? 'selected' : '' }}>{{ client.name }}</option>{% endfor %}</select></label>{% endif %}
+        {% if is_granted('ROLE_DEVELOPER') %}<label>Date limite<input type="date" name="deadline" required value="{{ projet.deadlineValue }}"></label>{% endif %}
+        <label>Avancement (%)<input type="number" name="progress" min="0" max="100" required value="{{ projet.avancement }}"></label>
+        <label>Statut<select name="status"><option value="pending" {{ projet.statutCode == 'pending' ? 'selected' : '' }}>En attente</option><option value="in_progress" {{ projet.statutCode == 'progress' ? 'selected' : '' }}>En cours</option><option value="beta" {{ projet.statutCode == 'beta' ? 'selected' : '' }}>Bêta</option><option value="done" {{ projet.statutCode == 'done' ? 'selected' : '' }}>Terminé</option><option value="abandoned" {{ projet.statutCode == 'abandoned' ? 'selected' : '' }}>Abandonné</option></select></label>
+        {% if is_granted('ROLE_DEVELOPER') %}<label>Prévisualisation front-office<input type="url" name="front_preview_url" value="{{ projet.frontPreviewUrl }}" placeholder="https://site-client.example"></label><label>Prévisualisation back-office<input type="url" name="back_preview_url" value="{{ projet.backPreviewUrl }}" placeholder="https://admin.example"></label>{% endif %}
+        {% if is_granted('ROLE_ADMIN') %}<fieldset class="developer-assignment-fieldset"><legend>Développeurs affectés</legend>{% for developer in developers %}<label class="account-choice"><input type="checkbox" name="developer_ids[]" value="{{ developer.id }}" {{ developer.id in projet.developerIds ? 'checked' : '' }}><span><strong>{{ developer.fullName }}</strong><small>{{ developer.email }}</small></span></label>{% else %}<p>Aucun compte développeur disponible.</p>{% endfor %}</fieldset>{% endif %}
+        <button class="btn btn-primary" type="submit">Enregistrer</button>
+    </form>
+</section>
+{% endif %}
+{% if is_granted('ROLE_ADMIN') or is_granted('ROLE_DEVELOPER') %}<form class="project-delete-form" method="post" action="{{ path('app_projet_supprimer', {id: projet.id}) }}" onsubmit="return confirm('Supprimer ce projet et ses étapes ?')"><input type="hidden" name="_token" value="{{ csrf_token('project_delete_' ~ projet.id) }}"><button class="btn-danger-text" type="submit">Supprimer le projet</button></form>{% endif %}
+
+<section class="panel stages-panel">
+    <div class="section-heading"><div><p class="section-kicker">PLAN DE TRAVAIL</p><h2>Étapes du projet <span class="heading-count">{{ etapes|length }}</span></h2></div></div>
+    {% if etapes %}
+        <ol class="project-stage-list">
+        {% for etape in etapes %}
+            <li class="project-stage stage-{{ etape.status }}">
+                <span class="stage-number">{% if etape.status == 'done' %}{{ icons.icon('check', 14) }}{% else %}{{ etape.position }}{% endif %}</span>
+                <div class="stage-content"><h3>{{ etape.title }}</h3>{% if etape.description %}<p>{{ etape.description }}</p>{% endif %}<small>{% if etape.dueDate %}Échéance : {{ etape.dueDate|date('d/m/Y') }}{% else %}Aucune échéance{% endif %}{% if etape.completedAt %} · Terminée le {{ etape.completedAt|date('d/m/Y') }}{% endif %}</small></div>
+                <span class="stage-status">{{ etape.status == 'done' ? 'Terminée' : (etape.status == 'in_progress' ? 'En cours' : 'À faire') }}</span>
+                {% if is_granted('ROLE_DEVELOPER') %}
+                <details class="stage-edit-details"><summary>Modifier</summary>
+                    <form class="stage-form" method="post" action="{{ path('app_projet_etape_modifier', {id: projet.id, stageId: etape.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('stage_edit_' ~ etape.id) }}"><input type="hidden" name="stage_action" value="update">
+                        <label>Nom<input name="title" maxlength="180" required value="{{ etape.title }}"></label>
+                        <label>Description<textarea name="description" rows="2">{{ etape.description }}</textarea></label>
+                        <label>Statut<select name="status"><option value="pending" {{ etape.status == 'pending' ? 'selected' : '' }}>À faire</option><option value="in_progress" {{ etape.status == 'in_progress' ? 'selected' : '' }}>En cours</option><option value="done" {{ etape.status == 'done' ? 'selected' : '' }}>Terminée</option></select></label>
+                        <label>Ordre<input type="number" name="position" min="1" value="{{ etape.position }}"></label>
+                        <label>Échéance<input type="date" name="due_date" value="{{ etape.dueDate ? etape.dueDate|date('Y-m-d') : '' }}"></label>
+                        <button class="btn btn-secondary" type="submit">Enregistrer l’étape</button>
+                    </form>
+                    <form method="post" action="{{ path('app_projet_etape_modifier', {id: projet.id, stageId: etape.id}) }}" onsubmit="return confirm('Supprimer cette étape ?')"><input type="hidden" name="_token" value="{{ csrf_token('stage_delete_' ~ etape.id) }}"><input type="hidden" name="stage_action" value="delete"><button class="btn-danger-text" type="submit">Supprimer l’étape</button></form>
+                </details>
+                {% endif %}
+            </li>
+        {% endfor %}
         </ol>
-    </section>
-    <section class="panel conversation-panel">
-        <div class="section-heading"><div><p class="section-kicker">ÉCHANGES</p><h2>Derniers messages</h2></div><span class="unread-dot" aria-label="Nouveau message"></span></div>
-        <article class="message"><span class="activity-avatar activity-violet">{{ projet.initiales }}</span><div><div class="message-head"><strong>{{ projet.client }}</strong><time>10:42</time></div><p>Bonjour, nous avons ajouté quelques retours sur la dernière version. Pourriez-vous y jeter un œil ?</p></div></article>
-        <article class="message message-reply"><span class="activity-avatar activity-blue">TN</span><div><div class="message-head"><strong>Tanjona</strong><time>11:06</time></div><p>Bien reçu, merci ! Je reviens vers vous avec les ajustements dans la journée.</p></div></article>
-        <a class="btn btn-message" href="mailto:bonjour@atelier.mg?subject={{ ('Projet : ' ~ projet.nom)|url_encode }}">Répondre par e-mail {{ icons.icon('arrow-up-right', 14) }}</a>
-    </section>
-</div>
+    {% else %}<p class="empty-state stage-empty">Aucune étape n’a encore été créée pour ce projet.</p>{% endif %}
+    {% if is_granted('ROLE_DEVELOPER') %}
+        <details class="stage-create-details"><summary class="btn btn-secondary">{{ icons.icon('plus', 15) }} Ajouter une étape</summary>
+            <form class="stage-form stage-create-form" method="post" action="{{ path('app_projet_etape_creer', {id: projet.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('stage_create_' ~ projet.id) }}">
+                <label>Nom de l’étape<input name="title" maxlength="180" required></label>
+                <label>Description<textarea name="description" rows="2"></textarea></label>
+                <label>Ordre<input type="number" name="position" min="1" value="{{ etapes|length + 1 }}"></label>
+                <label>Échéance<input type="date" name="due_date"></label>
+                <button class="btn btn-primary" type="submit">Créer l’étape</button>
+            </form>
+        </details>
+    {% endif %}
+</section>
+
+<section class="panel preview-panel">
+    <div class="section-heading"><div><p class="section-kicker">APERÇU DU PROJET</p><h2>Prévisualisation directe</h2></div></div>
+    <div class="preview-columns">
+        <article class="project-preview-column"><div class="preview-column-heading"><h3>Front-office</h3>{% if projet.frontPreviewUrl %}<a href="{{ projet.frontPreviewUrl }}" target="_blank" rel="noopener noreferrer">Ouvrir {{ icons.icon('arrow-up-right', 13) }}</a>{% endif %}</div>{% if projet.frontPreviewUrl %}<iframe class="project-preview-frame" src="{{ projet.frontPreviewUrl }}" title="Prévisualisation front-office de {{ projet.nom }}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>{% else %}<p class="preview-empty">Aucun lien front-office renseigné.</p>{% endif %}</article>
+        <article class="project-preview-column"><div class="preview-column-heading"><h3>Back-office</h3>{% if projet.backPreviewUrl %}<a href="{{ projet.backPreviewUrl }}" target="_blank" rel="noopener noreferrer">Ouvrir {{ icons.icon('arrow-up-right', 13) }}</a>{% endif %}</div>{% if projet.backPreviewUrl %}<iframe class="project-preview-frame" src="{{ projet.backPreviewUrl }}" title="Prévisualisation back-office de {{ projet.nom }}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>{% else %}<p class="preview-empty">Aucun lien back-office renseigné.</p>{% endif %}</article>
+    </div>
+</section>
+
+<section class="panel project-files-panel">
+    <div class="section-heading"><div><p class="section-kicker">FICHIERS DU PROJET</p><h2>Rapport, code source et base de données</h2></div></div>
+    <div class="project-file-groups">
+    {% set categories = {report: 'Rapport', source: 'Code source', database: 'Base de données'} %}
+    {% set extensions = {report: 'PDF, DOCX, ODT, TXT ou CSV', source: 'ZIP, TAR, GZ, TGZ ou 7Z', database: 'SQL, DUMP, BACKUP, GZ ou ZIP'} %}
+    {% for kind, label in categories %}
+        {% if not is_granted('ROLE_ASSISTANT') or is_granted('ROLE_DEVELOPER') or kind == 'report' %}
+        <article class="project-file-group">
+            <div class="file-group-heading"><span class="file-kind-icon">{{ icons.icon(kind == 'report' ? 'file-text' : (kind == 'source' ? 'code-xml' : 'database'), 18) }}</span><div><h3>{{ label }}</h3><small>{{ extensions[kind] }}</small></div></div>
+            {% for document in documents|filter(item => item.kind == kind) %}<a class="project-file-link" href="{{ path('app_projet_fichier_telecharger', {id: projet.id, documentId: document.id}) }}"><span>{{ document.originalName }}</span><small>{{ (document.size / 1024)|round }} Ko · {{ document.createdAt|date('d/m/Y') }}</small>{{ icons.icon('download', 15) }}</a>{% else %}<p class="file-empty">Aucun fichier disponible.</p>{% endfor %}
+            {% if is_granted('ROLE_DEVELOPER') or (kind == 'report' and is_granted('ROLE_ASSISTANT')) %}<form class="project-file-upload" method="post" enctype="multipart/form-data" action="{{ path('app_projet_fichier_importer', {id: projet.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('project_file_' ~ projet.id) }}"><input type="hidden" name="kind" value="{{ kind }}"><label>Importer un fichier<input type="file" name="file" required></label><button class="btn btn-secondary" type="submit">Importer</button></form>{% endif %}
+        </article>
+        {% endif %}
+    {% endfor %}
+    </div>
+    <p class="file-storage-note">Les fichiers importés sont conservés avec le projet et peuvent être téléchargés ici. Les archives source et les sauvegardes de base de données ne sont pas exécutées ni restaurées automatiquement.</p>
+</section>
 {% endblock %}

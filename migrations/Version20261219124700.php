@@ -21,16 +21,8 @@ final class Version20261219124700 extends AbstractMigration
         $this->addSql('CREATE TABLE client_invitation (id INT AUTO_INCREMENT NOT NULL, client_id INT NOT NULL, email VARCHAR(180) NOT NULL, token_hash VARCHAR(64) NOT NULL, expires_at DATETIME NOT NULL, used_at DATETIME DEFAULT NULL, UNIQUE INDEX UNIQ_CLIENT_INVITATION_TOKEN (token_hash), INDEX IDX_CLIENT_INVITATION_CLIENT (client_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
         $this->addSql('ALTER TABLE app_user ADD client_id INT DEFAULT NULL');
 
-        foreach (['Ravinala SARL', 'Tsiky Voyages', 'Vanille Export', 'Fanaka Assurances'] as $name) {
-            $this->addSql('INSERT INTO client (name, created_at) VALUES (?, CURRENT_TIMESTAMP)', [$name]);
-        }
-
         $this->addSql('INSERT INTO client (name, created_at) SELECT DISTINCT old_user.company_name, CURRENT_TIMESTAMP FROM app_user old_user WHERE old_user.company_name IS NOT NULL AND old_user.company_name <> \'\' AND NOT EXISTS (SELECT 1 FROM client WHERE client.name = old_user.company_name)');
 
-        $this->addDemoProject('Site vitrine Hôtel Ravinala', 'Ravinala SARL', 'in_progress', 65, '2027-01-15', 'violet', 'HR', ['TN', 'AR']);
-        $this->addDemoProject('Application de réservation', 'Tsiky Voyages', 'review', 90, '2026-12-30', 'bleu', 'TV', ['TN', 'MV', 'AR']);
-        $this->addDemoProject('Boutique en ligne', 'Vanille Export', 'pending', 20, '2027-02-28', 'orange', 'VE', ['TN', 'MV']);
-        $this->addDemoProject('Refonte intranet', 'Fanaka Assurances', 'done', 100, '2026-11-30', 'vert', 'FA', ['TN', 'AR']);
 
         $this->addSql('UPDATE app_user SET client_id = (SELECT id FROM client WHERE client.name = app_user.company_name) WHERE company_name IS NOT NULL AND company_name <> \'\'');
         $this->addSql('ALTER TABLE project ADD CONSTRAINT FK_PROJECT_CLIENT FOREIGN KEY (client_id) REFERENCES client (id) ON DELETE CASCADE');
@@ -48,19 +40,4 @@ final class Version20261219124700 extends AbstractMigration
         $this->addSql('DROP TABLE client');
     }
 
-    private function addDemoProject(
-        string $name,
-        string $clientName,
-        string $status,
-        int $progress,
-        string $deadline,
-        string $color,
-        string $initials,
-        array $team,
-    ): void {
-        $this->addSql(
-            'INSERT INTO project (client_id, name, status, progress, deadline, color, initials, team, created_at) SELECT id, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP FROM client WHERE name = ?',
-            [$name, $status, $progress, $deadline, $color, $initials, json_encode($team, JSON_THROW_ON_ERROR), $clientName],
-        );
-    }
 }

@@ -19,7 +19,7 @@
     </article>
     <article class="client-summary-card">
         <span class="client-summary-icon icon-peach">{{ icons.icon('clock-3', 17) }}</span>
-        <span><small>EN COURS</small><strong>{{ projets|filter(p => p.statutCode == 'progress' or p.statutCode == 'review' or p.statutCode == 'pending')|length }}</strong></span>
+            <span><small>EN COURS</small><strong>{{ projets|filter(p => p.statutCode == 'progress' or p.statutCode == 'beta' or p.statutCode == 'pending')|length }}</strong></span>
     </article>
     <article class="client-summary-card">
         <span class="client-summary-icon icon-mint">{{ icons.icon('circle-check', 17) }}</span>

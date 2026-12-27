@@ -26,5 +26,5 @@
         <button class="auth-submit" type="submit">Se connecter {{ icons.icon('arrow-right', 15) }}</button>
     </form>
 
-    <p class="auth-switch">Pas encore d'accès ? <a href="mailto:bonjour@atelier.mg">Demander une invitation</a></p>
+    <p class="auth-switch">Pas encore de compte ? <a href="{{ path('app_register') }}">Créer un compte client</a></p>
 {% endblock %}

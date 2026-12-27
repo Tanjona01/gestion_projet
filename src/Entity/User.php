@@ -66,7 +66,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setClient(?Client $client): void
     {
+        if ($this->client === $client) return;
+        $previous = $this->client;
         $this->client = $client;
+        $previous?->getUsers()->removeElement($this);
+        if ($client && !$client->getUsers()->contains($this)) $client->getUsers()->add($this);
     }
 
     public function getUserIdentifier(): string
@@ -77,6 +81,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getRoles(): array
     {
         return $this->roles === [] ? ['ROLE_DEVELOPER'] : array_values(array_unique($this->roles));
+    }
+
+    public function isClientRole(): bool
+    {
+        return in_array('ROLE_CLIENT', $this->roles, true);
+    }
+
+    public function isAssistantRole(): bool
+    {
+        return in_array('ROLE_ASSISTANT', $this->roles, true);
+    }
+
+    public function isDeveloperRole(): bool
+    {
+        return in_array('ROLE_DEVELOPER', $this->getRoles(), true);
     }
 
     public function setRoles(array $roles): void

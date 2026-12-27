@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+{% import 'components/icons.html.twig' as icons %}
+{% block title %}Activité{% endblock %}
+{% block body %}
+<header class="page-header compact-header">
+    <div>
+        <p class="eyebrow">ESPACE DE TRAVAIL · JOURNAL</p>
+        <h1>Historique des modifications</h1>
+        <p class="page-subtitle">Les créations, mises à jour et imports réalisés dans le site.</p>
+    </div>
+    <a class="btn btn-secondary" href="{{ path('app_dashboard') }}">Retour au tableau de bord</a>
+</header>
+
+<section class="panel activity-page-panel">
+    <div class="activity-page-toolbar">
+        <p><strong>{{ total }}</strong> modification{{ total == 1 ? '' : 's' }}</p>
+        <form class="activity-search" method="get" action="{{ path('app_activite') }}">
+            <label class="search-box"><span aria-hidden="true">{{ icons.icon('search', 16) }}</span><input type="search" name="q" value="{{ query }}" placeholder="Rechercher dans l'historique" aria-label="Rechercher dans l'historique"></label>
+            <button class="btn btn-secondary" type="submit">Rechercher</button>
+            {% if query %}<a class="activity-clear" href="{{ path('app_activite') }}">Effacer</a>{% endif %}
+        </form>
+    </div>
+
+    {% if activities %}
+        <ol class="activity-history">
+            {% for activity in activities %}
+                <li class="activity-history-item">
+                    <span class="activity-history-mark" aria-hidden="true"></span>
+                    <p>{{ activity.description }}</p>
+                    <time datetime="{{ activity.createdAt|date('c') }}">{{ activity.createdAt|date('d/m/Y · H:i') }}</time>
+                </li>
+            {% endfor %}
+        </ol>
+        {% if pageCount > 1 %}
+            <nav class="activity-pagination" aria-label="Pages de l'historique">
+                {% if page > 1 %}<a href="{{ path('app_activite', {q: query, page: page - 1}) }}">{{ icons.icon('arrow-left', 14) }} Précédent</a>{% else %}<span></span>{% endif %}
+                <span>Page {{ page }} sur {{ pageCount }}</span>
+                {% if page < pageCount %}<a href="{{ path('app_activite', {q: query, page: page + 1}) }}">Suivant {{ icons.icon('arrow-right', 14) }}</a>{% else %}<span></span>{% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="activity-history-empty">
+            <h2>{{ query ? 'Aucun résultat' : 'Aucune modification enregistrée' }}</h2>
+            <p>{{ query ? 'Essaie un autre terme.' : 'Les modifications effectuées dans le site apparaîtront ici.' }}</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

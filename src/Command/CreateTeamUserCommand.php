@@ -14,7 +14,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\String\UnicodeString;
 
-#[AsCommand(name: 'app:team-user:create', description: 'Create a developer or administrator account.')]
+#[AsCommand(name: 'app:team-user:create', description: 'Create a developer, assistant, or administrator account.')]
 class CreateTeamUserCommand extends Command
 {
     public function __construct(
@@ -30,7 +30,7 @@ class CreateTeamUserCommand extends Command
         $this
             ->addArgument('email', InputArgument::REQUIRED, 'Account email address')
             ->addArgument('fullName', InputArgument::REQUIRED, 'Account holder full name')
-            ->addArgument('role', InputArgument::REQUIRED, 'Account role: developer or admin');
+            ->addArgument('role', InputArgument::REQUIRED, 'Account role: developer, assistant, or admin');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -54,10 +54,11 @@ class CreateTeamUserCommand extends Command
 
         $roles = [
             'developer' => 'ROLE_DEVELOPER',
+            'assistant' => 'ROLE_ASSISTANT',
             'admin' => 'ROLE_ADMIN',
         ];
         if (!isset($roles[$role])) {
-            $io->error('Role must be either "developer" or "admin".');
+            $io->error('Role must be "developer", "assistant", or "admin".');
 
             return Command::INVALID;
         }
