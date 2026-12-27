@@ -90,3 +90,11 @@ if (clientProjectsLink && clientProjectsSection) {
     });
 }
 
+document.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-preview-reload]') : null;
+    if (!(button instanceof HTMLButtonElement)) return;
+
+    const frame = document.getElementById(button.dataset.previewReload);
+    if (frame instanceof HTMLIFrameElement) frame.src = frame.src;
+});
+
