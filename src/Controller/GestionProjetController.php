@@ -29,18 +29,18 @@ class GestionProjetController extends AbstractController
             return $this->redirectToRoute('app_client_dashboard');
         }
 
-        $projectData = array_map(fn (Project $project): array => $this->projectData($project, $users), $projects->findAllWithClient());
+        $projectData = array_map(fn(Project $project): array => $this->projectData($project, $users), $projects->findAllWithClient());
         if ($this->isGranted('ROLE_DEVELOPER') && !$this->isGranted('ROLE_ADMIN')) {
             $user = $this->getUser();
-            $projectData = array_values(array_filter($projectData, static fn (array $project): bool => $user instanceof User && in_array($user->getId(), $project['developerIds'], true)));
+            $projectData = array_values(array_filter($projectData, static fn(array $project): bool => $user instanceof User && in_array($user->getId(), $project['developerIds'], true)));
         }
         $totalProgress = array_sum(array_column($projectData, 'avancement'));
 
         return $this->render('dashboard.html.twig', [
             'projets' => $projectData,
-            'activeCount' => \count(array_filter($projectData, static fn (array $project): bool => !in_array($project['statutCode'], ['done', 'abandoned'], true))),
-            'reviewCount' => \count(array_filter($projectData, static fn (array $project): bool => in_array($project['statutCode'], ['review', 'beta'], true))),
-            'doneCount' => \count(array_filter($projectData, static fn (array $project): bool => $project['statutCode'] === 'done')),
+            'activeCount' => \count(array_filter($projectData, static fn(array $project): bool => !in_array($project['statutCode'], ['done', 'abandoned'], true))),
+            'reviewCount' => \count(array_filter($projectData, static fn(array $project): bool => in_array($project['statutCode'], ['review', 'beta'], true))),
+            'doneCount' => \count(array_filter($projectData, static fn(array $project): bool => $project['statutCode'] === 'done')),
             'averageProgress' => $projectData === [] ? 0 : (int) round($totalProgress / \count($projectData)),
             'activities' => $em->getRepository(SiteActivity::class)->findBy([], ['createdAt' => 'DESC'], 8),
         ]);
@@ -53,10 +53,11 @@ class GestionProjetController extends AbstractController
         if (!$user instanceof User) {
             throw $this->createAccessDeniedException();
         }
-        if ($user->getClient() === null) return $this->render('client/unassigned.html.twig');
+        if ($user->getClient() === null)
+            return $this->render('client/unassigned.html.twig');
 
         return $this->render('client/dashboard.html.twig', [
-            'projets' => array_map(fn (Project $project): array => $this->projectData($project, $users), $projects->findForClient($user->getClient())),
+            'projets' => array_map(fn(Project $project): array => $this->projectData($project, $users), $projects->findForClient($user->getClient())),
             'client_name' => $user->getClient()->getName(),
         ]);
     }
@@ -64,27 +65,39 @@ class GestionProjetController extends AbstractController
     #[Route('/projets', name: 'app_projets')]
     public function liste(ProjectRepository $projects, ClientRepository $clients, UserRepository $users, Request $request, EntityManagerInterface $em, CsrfTokenManagerInterface $csrf): Response
     {
-        if (!$this->isGranted('ROLE_ASSISTANT') && !$this->isGranted('ROLE_DEVELOPER')) throw $this->createAccessDeniedException();
+        if (!$this->isGranted('ROLE_ASSISTANT') && !$this->isGranted('ROLE_DEVELOPER'))
+            throw $this->createAccessDeniedException();
         $isAdmin = $this->isGranted('ROLE_ADMIN');
-        if ($request->isMethod('POST') && !$isAdmin) throw $this->createAccessDeniedException();
+        if ($request->isMethod('POST') && !$isAdmin)
+            throw $this->createAccessDeniedException();
         $errors = [];
         $form = ['name' => '', 'company' => '', 'deadline' => '', 'preview_url' => '', 'back_preview_url' => '', 'developers' => []];
         if ($request->isMethod('POST')) {
             foreach ($form as $key => $_) {
                 $form[$key] = $key === 'developers' ? $request->request->all('developers') : $request->request->getString($key);
             }
-            if ($form['company'] === '__new__') $form['company'] = trim($request->request->getString('new_company'));
+            if ($form['company'] === '__new__')
+                $form['company'] = trim($request->request->getString('new_company'));
             $deadline = \DateTimeImmutable::createFromFormat('!Y-m-d', $form['deadline']);
-            if (!$csrf->isTokenValid(new CsrfToken('create_project', $request->request->getString('_token')))) $errors[] = 'Votre session a expiré. Rechargez la page.';
-            if (trim($form['name']) === '' || mb_strlen($form['name']) > 180) $errors[] = 'Saisissez un nom de projet valide.';
-            if (trim($form['company']) === '' || mb_strlen($form['company']) > 180) $errors[] = 'Saisissez le nom de l’entreprise.';
-            if (!$deadline || $deadline->format('Y-m-d') !== $form['deadline']) $errors[] = 'Choisissez une date de livraison valide.';
-            foreach ([$form['preview_url'], $form['back_preview_url']] as $previewUrl) if ($previewUrl !== '' && (!filter_var($previewUrl, FILTER_VALIDATE_URL) || !in_array(parse_url($previewUrl, PHP_URL_SCHEME), ['http', 'https'], true))) $errors[] = 'Saisissez des liens de prévisualisation http(s) valides.';
+            if (!$csrf->isTokenValid(new CsrfToken('create_project', $request->request->getString('_token'))))
+                $errors[] = 'Votre session a expiré. Rechargez la page.';
+            if (trim($form['name']) === '' || mb_strlen($form['name']) > 180)
+                $errors[] = 'Saisissez un nom de projet valide.';
+            if (trim($form['company']) === '' || mb_strlen($form['company']) > 180)
+                $errors[] = 'Saisissez le nom de l’entreprise.';
+            if (!$deadline || $deadline->format('Y-m-d') !== $form['deadline'])
+                $errors[] = 'Choisissez une date de livraison valide.';
+            foreach ([$form['preview_url'], $form['back_preview_url']] as $previewUrl)
+                if ($previewUrl !== '' && (!filter_var($previewUrl, FILTER_VALIDATE_URL) || !in_array(parse_url($previewUrl, PHP_URL_SCHEME), ['http', 'https'], true)))
+                    $errors[] = 'Saisissez des liens de prévisualisation http(s) valides.';
             $client = $clients->findOneBy(['name' => trim($form['company'])]);
             $developers = [];
             foreach ($form['developers'] as $developerId) {
                 $developer = $users->find((int) $developerId);
-                if (!$developer || !$developer->isDeveloperRole()) { $errors[] = 'Sélectionnez uniquement des comptes développeur valides.'; continue; }
+                if (!$developer || !$developer->isDeveloperRole()) {
+                    $errors[] = 'Sélectionnez uniquement des comptes développeur valides.';
+                    continue;
+                }
                 $developers[] = $developer;
             }
             if ($errors === []) {
@@ -93,15 +106,16 @@ class GestionProjetController extends AbstractController
                 $em->persist($client);
                 $name = trim($form['name']);
                 $words = preg_split('/\s+/', $name, -1, PREG_SPLIT_NO_EMPTY) ?: [];
-                $initials = implode('', array_map(static fn (string $word): string => (new UnicodeString($word))->slice(0, 1)->upper()->toString(), array_slice($words, 0, 2)));
-                $team = array_map(static fn (User $user): string => implode('', array_map(static fn (string $word): string => (new UnicodeString($word))->slice(0, 1)->upper()->toString(), array_slice(preg_split('/\s+/', $user->getFullName(), -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 2))), $developers);
+                $initials = implode('', array_map(static fn(string $word): string => (new UnicodeString($word))->slice(0, 1)->upper()->toString(), array_slice($words, 0, 2)));
+                $team = array_map(static fn(User $user): string => implode('', array_map(static fn(string $word): string => (new UnicodeString($word))->slice(0, 1)->upper()->toString(), array_slice(preg_split('/\s+/', $user->getFullName(), -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 2))), $developers);
                 $project = new Project($client, $name, 'pending', 0, $deadline, 'violet', $initials, $team);
                 $project->setPreviewUrl($form['preview_url'] !== '' ? $form['preview_url'] : null);
                 $project->setBackPreviewUrl($form['back_preview_url'] !== '' ? $form['back_preview_url'] : null);
-                $project->setDeveloperIds(array_map(static fn (User $user): int => $user->getId(), $developers));
+                $project->setDeveloperIds(array_map(static fn(User $user): int => $user->getId(), $developers));
                 $em->persist($project);
-                if ($companyCreated) $em->persist(new SiteActivity('Création du client « '.$client->getName().' »'));
-                $em->persist(new SiteActivity('Création du projet « '.$name.' »'));
+                if ($companyCreated)
+                    $em->persist(new SiteActivity('Création du client « ' . $client->getName() . ' »'));
+                $em->persist(new SiteActivity('Création du projet « ' . $name . ' »'));
                 $em->flush();
                 $this->addFlash('success', 'Le projet a été créé.');
                 return $this->redirectToRoute('app_projets');
@@ -109,13 +123,15 @@ class GestionProjetController extends AbstractController
         }
         $projectList = $projects->findAllWithClient();
         if ($this->isGranted('ROLE_DEVELOPER') && !$isAdmin) {
-            $projectList = array_values(array_filter($projectList, fn (Project $project): bool => in_array($this->getUser()?->getId(), $project->getDeveloperIds(), true)));
+            $projectList = array_values(array_filter($projectList, fn(Project $project): bool => in_array($this->getUser()?->getId(), $project->getDeveloperIds(), true)));
         }
         return $this->render('projet/liste.html.twig', [
-            'projets' => array_map(fn (Project $project): array => $this->projectData($project, $users), $projectList),
+            'projets' => array_map(fn(Project $project): array => $this->projectData($project, $users), $projectList),
             'clients' => $clients->findBy([], ['name' => 'ASC']),
-            'developers' => array_values(array_filter($users->findAll(), static fn (User $user): bool => $user->isDeveloperRole())),
-            'form' => $form, 'errors' => $errors, 'canCreateProject' => $isAdmin,
+            'developers' => array_values(array_filter($users->findAll(), static fn(User $user): bool => $user->isDeveloperRole())),
+            'form' => $form,
+            'errors' => $errors,
+            'canCreateProject' => $isAdmin,
         ]);
     }
 
@@ -128,17 +144,20 @@ class GestionProjetController extends AbstractController
         }
 
         $user = $this->getUser();
-        if ($this->isGranted('ROLE_CLIENT')
-            && (!$user instanceof User || $user->getClient()?->getId() !== $project->getClient()->getId())) {
+        if (
+            $this->isGranted('ROLE_CLIENT')
+            && (!$user instanceof User || $user->getClient()?->getId() !== $project->getClient()->getId())
+        ) {
             throw $this->createNotFoundException();
         }
-        if ($this->isGranted('ROLE_DEVELOPER') && !$this->isGranted('ROLE_ADMIN') && (!$user instanceof User || !in_array($user->getId(), $project->getDeveloperIds(), true))) throw $this->createNotFoundException();
+        if ($this->isGranted('ROLE_DEVELOPER') && !$this->isGranted('ROLE_ADMIN') && (!$user instanceof User || !in_array($user->getId(), $project->getDeveloperIds(), true)))
+            throw $this->createNotFoundException();
 
         return $this->render('projet/detail.html.twig', [
             'projet' => $this->projectData($project, $users),
             'etapes' => $em->getRepository(ProjectStage::class)->findBy(['project' => $project], ['position' => 'ASC', 'id' => 'ASC']),
             'documents' => $em->getRepository(ProjectDocument::class)->findBy(['project' => $project], ['createdAt' => 'DESC']),
-            'developers' => array_values(array_filter($users->findAll(), static fn (User $candidate): bool => $candidate->isDeveloperRole())),
+            'developers' => array_values(array_filter($users->findAll(), static fn(User $candidate): bool => $candidate->isDeveloperRole())),
             'clients' => $clients->findBy([], ['name' => 'ASC']),
         ]);
     }
@@ -169,9 +188,10 @@ class GestionProjetController extends AbstractController
             'deadlineValue' => $project->getDeadline()->format('Y-m-d'),
             'equipe' => $project->getDeveloperIds() === [] ? $project->getTeam() : array_values(array_filter(array_map(static function (int $id) use ($users): ?string {
                 $user = $users->find($id);
-                if (!$user) return null;
+                if (!$user)
+                    return null;
                 $words = preg_split('/\s+/', $user->getFullName(), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-                return implode('', array_map(static fn (string $word): string => (new UnicodeString($word))->slice(0, 1)->upper()->toString(), array_slice($words, 0, 2)));
+                return implode('', array_map(static fn(string $word): string => (new UnicodeString($word))->slice(0, 1)->upper()->toString(), array_slice($words, 0, 2)));
             }, $project->getDeveloperIds()))),
             'previewUrl' => $project->getPreviewUrl(),
             'frontPreviewUrl' => $project->getFrontPreviewUrl(),
