@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/gestion-projet.css') }}?v=20261230-project-activity-3">
+    <link rel="stylesheet" href="{{ asset('css/gestion-projet.css') }}?v=20261230-profile-page-1">
     {% block stylesheets %}{% endblock %}
 </head>
 <body>
@@ -35,6 +35,7 @@
         </nav>
     {% endif %}
     <div class="side-bottom">
+        <a class="profile-nav-link" href="{{ path('app_profile') }}">{{ icons.icon('user-round', 14) }} Mon profil</a>
         {% if is_granted('ROLE_CLIENT') %}
             <div class="help-card"><strong>Besoin d'aide ?</strong><small>Notre équipe est là pour vous.</small><a href="mailto:bonjour@atelier.mg">Nous contacter <span aria-hidden="true">{{ icons.icon('arrow-right', 14) }}</span></a></div>
         {% endif %}

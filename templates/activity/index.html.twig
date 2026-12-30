@@ -6,7 +6,7 @@
     <div>
         <p class="eyebrow">ESPACE DE TRAVAIL · JOURNAL</p>
         <h1>Historique des modifications</h1>
-        <p class="page-subtitle">Les créations, mises à jour et imports réalisés dans le site.</p>
+        <p class="page-subtitle">Les modifications des projets et des entreprises clientes.</p>
     </div>
     <a class="btn btn-secondary" href="{{ path('app_dashboard') }}">Retour au tableau de bord</a>
 </header>
@@ -44,7 +44,7 @@
     {% else %}
         <div class="activity-history-empty">
             <h2>{{ query ? 'Aucun résultat' : 'Aucune modification enregistrée' }}</h2>
-            <p>{{ query ? 'Essaie un autre terme.' : 'Les modifications effectuées dans le site apparaîtront ici.' }}</p>
+            <p>{{ query ? 'Essaie un autre terme.' : 'Les changements apportés aux projets et aux entreprises apparaîtront ici.' }}</p>
         </div>
     {% endif %}
 </section>

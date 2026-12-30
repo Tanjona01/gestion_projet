@@ -825,14 +825,17 @@ body.auth-page.auth-login-page {
 .input-wrap:focus-within{border-color:#7fa892;box-shadow:0 0 0 3px rgba(39,112,77,.1)}
 .auth-switch a,.verification-resend summary{color:#175b55}
 .auth-form-side{background:#f8faf8}
-.auth-login-page .auth-brand,.auth-login-page .auth-intro,.auth-login-page .auth-footer{display:initial}
+.auth-login-page .auth-brand,.auth-login-page .auth-intro{display:initial}
 .auth-login-page .auth-legal{display:block}
-.auth-login-page .auth-brand{display:flex}
+.auth-login-page .auth-brand{display:flex;text-decoration:none}
+.auth-login-page .auth-brand>span:last-child{text-decoration:none}
 .auth-login-page .auth-intro{display:flex;min-height:100vh}
 body.auth-page.auth-login-page{background:#f3f6f2;color:#172521}
 .auth-login-page .auth-layout{display:grid;width:100%;max-width:none;min-height:100vh;grid-template-columns:minmax(380px,1fr) minmax(420px,1fr);margin:0;padding:0}
-.auth-login-page .auth-form-side{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:70px 32px;background:#f8faf8}
-.auth-login-page .auth-card{width:min(100%,480px);margin:auto;padding:38px;border:1px solid #e2e9e4;border-radius:15px;background:#fff;box-shadow:0 12px 36px rgba(31,56,43,.06)}
+.auth-login-page .auth-form-side{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:54px 32px 20px;background:#f8faf8}
+.auth-login-page .auth-card{width:min(100%,540px);margin:auto;padding:34px;border:1px solid #e2e9e4;border-radius:10px;background:#fff;box-shadow:0 8px 24px rgba(31,56,43,.045)}
+.auth-login-page .auth-footer{display:flex;width:min(100%,540px);align-self:center;justify-content:space-between;gap:12px;margin:0 auto;padding:10px 2px 0;color:#78847d;font-size:10px}
+.auth-login-page .auth-footer a{color:#52655a;text-decoration:none}.auth-login-page .auth-footer a:hover{text-decoration:underline}
 .auth-login-page .form-eyebrow{display:inline-block;color:#6b8173}.auth-login-page .form-heading h2{color:#172521}.auth-login-page .form-heading p{color:#6b7770}
 .auth-login-page .auth-form>.label-row label,.auth-login-page .auth-form>label{color:#2b3931}.auth-login-page .field-hint{color:#839087}
 .auth-login-page .input-wrap{border-color:#dfe7e2;background:#fff;color:#4c5c52}.auth-login-page .input-wrap input{color:#202d25}.auth-login-page .input-wrap input::placeholder{color:#9ba59e}

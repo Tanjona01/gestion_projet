@@ -2,10 +2,11 @@
 
 namespace App\Entity;
 
+use App\Repository\SiteActivityRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: SiteActivityRepository::class)]
 #[ORM\Table(name: 'site_activity')]
 #[ORM\Index(name: 'IDX_SITE_ACTIVITY_CREATED', columns: ['created_at'])]
 class SiteActivity

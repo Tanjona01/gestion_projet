@@ -16,6 +16,7 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\String\UnicodeString;
 use App\Repository\ClientRepository;
 use App\Repository\ProjectRepository;
+use App\Repository\SiteActivityRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -24,7 +25,7 @@ use App\Service\ImageUploader;
 class GestionProjetController extends AbstractController
 {
     #[Route('/', name: 'app_dashboard')]
-    public function dashboard(ProjectRepository $projects, EntityManagerInterface $em, UserRepository $users): Response
+    public function dashboard(ProjectRepository $projects, SiteActivityRepository $activities, UserRepository $users): Response
     {
         if ($this->isGranted('ROLE_CLIENT')) {
             return $this->redirectToRoute('app_client_dashboard');
@@ -67,12 +68,11 @@ class GestionProjetController extends AbstractController
             'upcomingDeadlines' => $upcomingDeadlines,
             'calendarDays' => $calendarDays,
             'calendarLabel' => ucfirst($monthNames[(int) $today->format('n')]).' '.$today->format('Y'),
-            'teamCount' => count($developerAccounts),
             'activeCount' => \count(array_filter($projectData, static fn(array $project): bool => !in_array($project['statutCode'], ['done', 'abandoned'], true))),
             'reviewCount' => \count(array_filter($projectData, static fn(array $project): bool => in_array($project['statutCode'], ['review', 'beta'], true))),
             'doneCount' => \count(array_filter($projectData, static fn(array $project): bool => $project['statutCode'] === 'done')),
             'averageProgress' => $projectData === [] ? 0 : (int) round($totalProgress / \count($projectData)),
-            'activities' => $em->getRepository(SiteActivity::class)->findBy([], ['createdAt' => 'DESC'], 8),
+            'activities' => $activities->createProjectAndClientActivityQueryBuilder()->orderBy('activity.createdAt', 'DESC')->setMaxResults(8)->getQuery()->getResult(),
         ]);
     }
 

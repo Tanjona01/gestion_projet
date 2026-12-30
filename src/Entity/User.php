@@ -66,11 +66,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         return $this->email;
     }
+    public function setEmail(string $email): void { $this->email = mb_strtolower(trim($email)); }
 
     public function getFullName(): string
     {
         return $this->fullName;
     }
+    public function setFullName(string $fullName): void { $this->fullName = trim($fullName); }
 
     public function getProfileImagePath(): ?string { return $this->profileImagePath; }
     public function setProfileImagePath(?string $path): void { $this->profileImagePath = $path; }
