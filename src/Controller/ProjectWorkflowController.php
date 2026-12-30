@@ -19,6 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\String\UnicodeString;
+use App\Service\ImageUploader;
 
 class ProjectWorkflowController extends AbstractController
 {
@@ -27,7 +28,7 @@ class ProjectWorkflowController extends AbstractController
     }
 
     #[Route('/projets/{id}/modifier', name: 'app_projet_modifier', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function updateProject(int $id, Request $request, ProjectRepository $projects, ClientRepository $clients, UserRepository $users, EntityManagerInterface $em, CsrfTokenManagerInterface $csrf): Response
+    public function updateProject(int $id, Request $request, ProjectRepository $projects, ClientRepository $clients, UserRepository $users, EntityManagerInterface $em, CsrfTokenManagerInterface $csrf, ImageUploader $images): Response
     {
         $project = $projects->find($id) ?? throw $this->createNotFoundException();
         $this->assertCanUpdateProgress($project);
@@ -54,6 +55,13 @@ class ProjectWorkflowController extends AbstractController
         $project->setStatus($status);
         $project->setProgress($progress);
         if (!$assistantOnly) {
+            try {
+                $imagePath = $images->store($request->files->get('photo'), 'projects');
+                if ($imagePath !== null) $project->setImagePath($imagePath);
+            } catch (\Throwable $exception) {
+                $this->addFlash('error', $exception->getMessage());
+                return $this->redirectToRoute('app_projet_detail', ['id' => $id]);
+            }
             $front = trim($request->request->getString('front_preview_url'));
             $back = trim($request->request->getString('back_preview_url'));
             foreach ([$front, $back] as $url) {
@@ -83,7 +91,7 @@ class ProjectWorkflowController extends AbstractController
                 $project->setDeveloperIds($developerIds);
             }
         }
-        $em->persist(new SiteActivity('Mise à jour du projet « '.$project->getName().' »'));
+        $em->persist(new SiteActivity('Mise à jour du projet « '.$project->getName().' »', $this->getUser() instanceof User ? $this->getUser() : null, $project));
         $em->flush();
         $this->addFlash('success', 'Les dates et le statut du projet ont été mis à jour.');
         return $this->redirectToRoute('app_projet_detail', ['id' => $id]);
@@ -109,7 +117,7 @@ class ProjectWorkflowController extends AbstractController
         $stage->update($title, trim($request->request->getString('description')) ?: null, 'pending', $position, $this->parseOptionalDate($request->request->getString('due_date')));
         $em->persist($stage);
         $this->syncProjectProgress($project, $em, null, $stage);
-        $em->persist(new SiteActivity('Ajout de l’étape « '.$title.' » au projet « '.$project->getName().' »'));
+        $em->persist(new SiteActivity('Ajout de l’étape « '.$title.' » au projet « '.$project->getName().' »', $this->getUser() instanceof User ? $this->getUser() : null, $project));
         $em->flush();
         $this->addFlash('success', 'L’étape a été ajoutée.');
         return $this->redirectToRoute('app_projet_detail', ['id' => $id]);
@@ -134,7 +142,7 @@ class ProjectWorkflowController extends AbstractController
             $title = $stage->getTitle();
             $em->remove($stage);
             $this->syncProjectProgress($project, $em, $stageId);
-            $em->persist(new SiteActivity('Suppression de l’étape « '.$title.' » du projet « '.$project->getName().' »'));
+            $em->persist(new SiteActivity('Suppression de l’étape « '.$title.' » du projet « '.$project->getName().' »', $this->getUser() instanceof User ? $this->getUser() : null, $project));
             $em->flush();
             $this->addFlash('success', 'L’étape a été supprimée.');
             return $this->redirectToRoute('app_projet_detail', ['id' => $id]);
@@ -148,7 +156,7 @@ class ProjectWorkflowController extends AbstractController
         }
         $stage->update($title, trim($request->request->getString('description')) ?: null, $status, max(1, (int) $request->request->get('position', 1)), $this->parseOptionalDate($request->request->getString('due_date')));
         $this->syncProjectProgress($project, $em);
-        $em->persist(new SiteActivity('Modification de l’étape « '.$title.' » du projet « '.$project->getName().' »'));
+        $em->persist(new SiteActivity('Modification de l’étape « '.$title.' » du projet « '.$project->getName().' »', $this->getUser() instanceof User ? $this->getUser() : null, $project));
         $em->flush();
         $this->addFlash('success', 'L’étape a été mise à jour.');
         return $this->redirectToRoute('app_projet_detail', ['id' => $id]);
@@ -193,7 +201,7 @@ class ProjectWorkflowController extends AbstractController
         $directory = $this->projectFilesDirectory.DIRECTORY_SEPARATOR.$id;
         if (is_dir($directory)) @rmdir($directory);
         $em->remove($project);
-        $em->persist(new SiteActivity('Suppression du projet « '.$name.' »'));
+        $em->persist(new SiteActivity('Suppression du projet « '.$name.' »', $this->getUser() instanceof User ? $this->getUser() : null, $project));
         $em->flush();
         $this->addFlash('success', 'Le projet a été supprimé.');
         return $this->redirectToRoute('app_projets');

@@ -16,11 +16,12 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\String\UnicodeString;
+use App\Service\ImageUploader;
 
 class ClientManagementController extends AbstractController
 {
     #[Route('/clients', name: 'app_clients', methods: ['GET', 'POST'])]
-    public function index(Request $request, ClientRepository $clients, UserRepository $users, EntityManagerInterface $em, CsrfTokenManagerInterface $csrf): Response
+    public function index(Request $request, ClientRepository $clients, UserRepository $users, EntityManagerInterface $em, CsrfTokenManagerInterface $csrf, ImageUploader $images): Response
     {
         $this->denyAccessUnlessGranted('ROLE_ASSISTANT');
         $errors = [];
@@ -34,9 +35,13 @@ class ClientManagementController extends AbstractController
             $selectedUsers = $this->findEligibleAccounts($form['user_ids'], $users, null, $errors);
             if ($errors === []) {
                 $client = new Client($form['name']);
+                try { $client->setImagePath($images->store($request->files->get('photo'), 'clients')); }
+                catch (\Throwable $exception) { $errors[] = $exception->getMessage(); }
+            }
+            if ($errors === []) {
                 $em->persist($client);
                 foreach ($selectedUsers as $user) $client->addUser($user);
-                $em->persist(new SiteActivity('Création du client « '.$client->getName().' »'));
+                $em->persist(new SiteActivity('Création du client « '.$client->getName().' »', $this->getUser() instanceof User ? $this->getUser() : null));
                 $em->flush();
                 $this->addFlash('success', 'L’entreprise et ses comptes associés ont été enregistrés.');
                 return $this->redirectToRoute('app_clients');
@@ -52,7 +57,7 @@ class ClientManagementController extends AbstractController
     }
 
     #[Route('/clients/{id}/modifier', name: 'app_client_modifier', requirements: ['id' => '\d+'], methods: ['POST'])]
-    public function update(int $id, Request $request, ClientRepository $clients, UserRepository $users, EntityManagerInterface $em, CsrfTokenManagerInterface $csrf): Response
+    public function update(int $id, Request $request, ClientRepository $clients, UserRepository $users, EntityManagerInterface $em, CsrfTokenManagerInterface $csrf, ImageUploader $images): Response
     {
         $this->denyAccessUnlessGranted('ROLE_ASSISTANT');
         $client = $clients->find($id) ?? throw $this->createNotFoundException();
@@ -75,8 +80,15 @@ class ClientManagementController extends AbstractController
             if (!in_array($currentUser, $selectedUsers, true)) $client->removeUser($currentUser);
         }
         $client->setName($name);
+        try {
+            $imagePath = $images->store($request->files->get('photo'), 'clients');
+            if ($imagePath !== null) $client->setImagePath($imagePath);
+        } catch (\Throwable $exception) {
+            $this->addFlash('error', $exception->getMessage());
+            return $this->redirectToRoute('app_clients');
+        }
         foreach ($selectedUsers as $user) $client->addUser($user);
-        $em->persist(new SiteActivity('Modification du client « '.$client->getName().' »'));
+        $em->persist(new SiteActivity('Modification du client « '.$client->getName().' »', $this->getUser() instanceof User ? $this->getUser() : null));
         $em->flush();
         $this->addFlash('success', 'L’entreprise et ses comptes associés ont été mis à jour.');
         return $this->redirectToRoute('app_clients');
@@ -98,7 +110,7 @@ class ClientManagementController extends AbstractController
         $name = $client->getName();
         foreach ($client->getUsers()->toArray() as $user) $client->removeUser($user);
         $em->remove($client);
-        $em->persist(new SiteActivity('Suppression du client « '.$name.' »'));
+        $em->persist(new SiteActivity('Suppression du client « '.$name.' »', $this->getUser() instanceof User ? $this->getUser() : null));
         $em->flush();
         $this->addFlash('success', 'Le client a été supprimé. Les comptes associés restent disponibles.');
         return $this->redirectToRoute('app_clients');

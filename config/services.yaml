@@ -28,6 +28,10 @@ services:
         arguments:
             $projectFilesDirectory: '%kernel.project_dir%/var/project-files'
 
+    App\Service\ImageUploader:
+        arguments:
+            $publicDirectory: '%kernel.project_dir%/public'
+
     App\Controller\SecurityController:
         arguments:
             $mailerFrom: '%env(MAILER_FROM)%'

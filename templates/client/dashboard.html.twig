@@ -1,11 +1,11 @@
 {% extends 'base.html.twig' %}
 {% import 'components/icons.html.twig' as icons %}
 {% block title %}Mon espace client{% endblock %}
-{% block stylesheets %}<link rel="stylesheet" href="{{ asset('css/client.css') }}">{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="{{ asset('css/client.css') }}?v=20261230-workspace-2">{% endblock %}
 {% block body %}
 <header class="page-header client-header">
     <div>
-        <p class="eyebrow">PORTAIL CLIENT <span class="eyebrow-dot"></span> {{ client_name }}</p>
+        <p class="eyebrow">PORTAIL CLIENT <span class="eyebrow-dot"></span>{% if app.user.client.imagePath %}<img class="client-brand-image" src="{{ asset(app.user.client.imagePath) }}" alt="Logo {{ client_name }}">{% endif %} {{ client_name }}</p>
         <h1>Bonjour {{ app.user.fullName|split(' ')|first }} <span class="wave">{{ icons.icon('sparkles', 18) }}</span></h1>
         <p class="page-subtitle">Retrouvez ici les actualités et l'avancement des projets de votre entreprise.</p>
     </div>
@@ -37,7 +37,7 @@
         {% for p in projets %}
             <article class="client-project-card">
                 <div class="client-project-info">
-                    <span class="project-logo logo-{{ p.couleur }}">{{ p.initiales }}</span>
+                    <span class="project-logo logo-{{ p.couleur }}">{% if p.imagePath %}<img src="{{ asset(p.imagePath) }}" alt="Image {{ p.nom }}">{% else %}{{ p.initiales }}{% endif %}</span>
                     <div><h3><a href="{{ path('app_projet_detail', {id: p.id}) }}">{{ p.nom }}</a></h3><p>{{ p.client }} <span class="eyebrow-dot"></span> Livraison prévue le {{ p.echeance }}</p></div>
                 </div>
                 <span class="tag status-{{ p.statutCode }}"><i></i>{{ p.statut }}</span>

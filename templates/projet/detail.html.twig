@@ -5,13 +5,10 @@
 <header class="detail-header project-detail-hero">
     <div>
         <a href="{{ path('app_projets') }}" class="back-link"><span aria-hidden="true">{{ icons.icon('arrow-left', 14) }}</span> Tous les projets</a>
-        <div class="detail-title-row"><span class="project-logo logo-{{ projet.couleur }}">{{ projet.initiales }}</span><div><p class="section-kicker">{{ projet.client }}</p><h1>{{ projet.nom }}</h1></div></div>
+        <div class="detail-title-row"><span class="project-logo logo-{{ projet.couleur }}">{% if projet.imagePath %}<img src="{{ asset(projet.imagePath) }}" alt="Image {{ projet.nom }}">{% else %}{{ projet.initiales }}{% endif %}</span><div><p class="section-kicker">{{ projet.client }}</p><h1>{{ projet.nom }}</h1></div></div>
     </div>
     <a class="btn btn-secondary" href="{{ path('app_projet_rapport', {id: projet.id}) }}">{{ icons.icon('download', 16) }} Télécharger le rapport</a>
 </header>
-{% for message in app.flashes('success') %}<p class="form-success project-flash">{{ message }}</p>{% endfor %}
-{% for message in app.flashes('error') %}<p class="form-error project-flash">{{ message }}</p>{% endfor %}
-
 <section class="detail-stats project-date-stats" aria-label="Dates et état du projet">
     <article class="detail-stat"><span class="detail-stat-icon icon-lilac">{{ icons.icon('clock-3') }}</span><span><small>STATUT</small><span class="tag status-{{ projet.statutCode }}"><i></i>{{ projet.statut }}</span></span></article>
     <article class="detail-stat"><span class="detail-stat-icon icon-peach">{{ icons.icon('calendar-days') }}</span><span><small>CRÉÉ LE</small><strong>{{ projet.createdAt|date('d/m/Y') }}</strong></span></article>
@@ -22,9 +19,10 @@
 {% if is_granted('ROLE_DEVELOPER') or is_granted('ROLE_ASSISTANT') %}
 <section class="panel project-edit-panel">
     <div class="section-heading"><div><p class="section-kicker">SUIVI</p><h2>{{ is_granted('ROLE_ASSISTANT') and not is_granted('ROLE_DEVELOPER') ? 'Avancement du projet' : 'Dates et avancement' }}</h2></div></div>
-    <form class="project-edit-form" method="post" action="{{ path('app_projet_modifier', {id: projet.id}) }}">
+    <form class="project-edit-form" method="post" enctype="multipart/form-data" action="{{ path('app_projet_modifier', {id: projet.id}) }}">
         <input type="hidden" name="_token" value="{{ csrf_token('project_edit_' ~ projet.id) }}">
         {% if is_granted('ROLE_DEVELOPER') %}<label>Nom du projet<input name="name" maxlength="180" required value="{{ projet.nom }}"></label>{% endif %}
+        {% if is_granted('ROLE_DEVELOPER') %}<label>Remplacer l’image du projet<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>{% endif %}
         {% if is_granted('ROLE_ADMIN') %}<label>Entreprise cliente<select name="client_id" required>{% for client in clients %}<option value="{{ client.id }}" {{ client.id == projet.clientId ? 'selected' : '' }}>{{ client.name }}</option>{% endfor %}</select></label>{% endif %}
         {% if is_granted('ROLE_DEVELOPER') %}<label>Date limite<input type="date" name="deadline" required value="{{ projet.deadlineValue }}"></label>{% endif %}
         <label>Avancement (%)<input type="number" name="progress" min="0" max="100" required value="{{ projet.avancement }}"></label>

@@ -38,6 +38,9 @@ class Project
     #[ORM\Column(length: 4)]
     private string $initials;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $imagePath = null;
+
     #[ORM\Column(type: Types::JSON)]
     private array $team = [];
 
@@ -124,6 +127,8 @@ class Project
     {
         return $this->initials;
     }
+    public function getImagePath(): ?string { return $this->imagePath; }
+    public function setImagePath(?string $path): void { $this->imagePath = $path; }
     public function setInitials(string $initials): void { $this->initials = trim($initials); }
 
     public function getTeam(): array

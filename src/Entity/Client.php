@@ -21,6 +21,9 @@ class Client
     #[ORM\Column(length: 180)]
     private string $name;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $imagePath = null;
+
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
@@ -49,6 +52,9 @@ class Client
     {
         return $this->name;
     }
+
+    public function getImagePath(): ?string { return $this->imagePath; }
+    public function setImagePath(?string $path): void { $this->imagePath = $path; }
 
     public function setName(string $name): void { $this->name = trim($name); }
 

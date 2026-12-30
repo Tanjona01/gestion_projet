@@ -47,6 +47,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $emailVerificationExpiresAt = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $profileImagePath = null;
+
     public function __construct(string $email, string $fullName)
     {
         $this->email = $email;
@@ -68,6 +71,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         return $this->fullName;
     }
+
+    public function getProfileImagePath(): ?string { return $this->profileImagePath; }
+    public function setProfileImagePath(?string $path): void { $this->profileImagePath = $path; }
 
     public function getClient(): ?Client
     {

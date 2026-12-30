@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/gestion-projet.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/gestion-projet.css') }}?v=20261230-project-activity-3">
     {% block stylesheets %}{% endblock %}
 </head>
 <body>
@@ -39,13 +39,21 @@
             <div class="help-card"><strong>Besoin d'aide ?</strong><small>Notre équipe est là pour vous.</small><a href="mailto:bonjour@atelier.mg">Nous contacter <span aria-hidden="true">{{ icons.icon('arrow-right', 14) }}</span></a></div>
         {% endif %}
         <div class="user">
-            <span class="avatar avatar-dark">{{ app.user.fullName|split(' ')|map(word => word|slice(0, 1)|upper)|slice(0, 2)|join }}</span>
+            <form class="profile-photo-form" method="post" action="{{ path('app_profile_photo') }}" enctype="multipart/form-data" title="Modifier la photo de profil">
+                <input type="hidden" name="_token" value="{{ csrf_token('profile_photo') }}">
+                <label class="avatar avatar-dark avatar-upload" aria-label="Choisir une photo de profil">
+                    {% if app.user.profileImagePath %}<span class="profile-photo-frame"><img src="{{ asset(app.user.profileImagePath) }}" alt="Photo de {{ app.user.fullName }}"></span>{% else %}{{ app.user.fullName|split(' ')|map(word => word|slice(0, 1)|upper)|slice(0, 2)|join }}{% endif %}
+                    <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" onchange="this.form.requestSubmit()">
+                </label>
+            </form>
             <span><strong>{{ app.user.fullName }}</strong><small>{{ is_granted('ROLE_CLIENT') ? 'Espace client' : (is_granted('ROLE_ADMIN') ? 'Administrateur' : (is_granted('ROLE_ASSISTANT') ? 'Assistant' : 'Développeur')) }}</small></span>
             <a class="user-menu" href="{{ path('app_logout') }}" aria-label="Se déconnecter">{{ icons.icon('log-out') }}</a>
         </div>
     </div>
 </aside>
 <main>
+    {% for message in app.flashes('success') %}<p class="form-success project-flash global-flash">{{ message }}</p>{% endfor %}
+    {% for message in app.flashes('error') %}<p class="form-error project-flash global-flash">{{ message }}</p>{% endfor %}
     {% block body %}{% endblock %}
 </main>
 {% block javascripts %}{{ importmap('app') }}{% endblock %}

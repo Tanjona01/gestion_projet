@@ -136,7 +136,7 @@ class SecurityController extends AbstractController
             $user->setEmailVerified(true);
             $entityManager->persist($user);
             $entityManager->remove($pending);
-            $entityManager->persist(new SiteActivity('Création du compte client « '.$pending->getFullName().' » après vérification de l’adresse e-mail'));
+            $entityManager->persist(new SiteActivity('Création du compte client « '.$pending->getFullName().' » après vérification de l’adresse e-mail', $user));
             $entityManager->flush();
             $this->addFlash('success', 'Votre adresse est confirmée et votre compte client est créé. Vous pouvez vous connecter.');
 
@@ -150,7 +150,7 @@ class SecurityController extends AbstractController
         }
 
         $user->markEmailVerified();
-        $entityManager->persist(new SiteActivity('Validation de l’adresse e-mail d’un compte client'));
+        $entityManager->persist(new SiteActivity('Validation de l’adresse e-mail d’un compte client', $user));
         $entityManager->flush();
         $this->addFlash('success', 'Votre adresse e-mail est confirmée. Vous pouvez maintenant vous connecter.');
 

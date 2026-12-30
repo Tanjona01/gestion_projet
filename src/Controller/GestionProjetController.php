@@ -19,6 +19,7 @@ use App\Repository\ProjectRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\ImageUploader;
 
 class GestionProjetController extends AbstractController
 {
@@ -29,15 +30,44 @@ class GestionProjetController extends AbstractController
             return $this->redirectToRoute('app_client_dashboard');
         }
 
-        $projectData = array_map(fn(Project $project): array => $this->projectData($project, $users), $projects->findAllWithClient());
+        $allProjectData = array_map(fn(Project $project): array => $this->projectData($project, $users), $projects->findAllWithClient());
+        $projectData = $allProjectData;
         if ($this->isGranted('ROLE_DEVELOPER') && !$this->isGranted('ROLE_ADMIN')) {
             $user = $this->getUser();
             $projectData = array_values(array_filter($projectData, static fn(array $project): bool => $user instanceof User && in_array($user->getId(), $project['developerIds'], true)));
         }
+        $developerAccounts = array_values(array_filter($users->findAll(), static fn(User $user): bool => $user->isDeveloperRole()));
+        usort($developerAccounts, static fn(User $left, User $right): int => strcasecmp($left->getFullName(), $right->getFullName()));
+        $developerAssignments = array_map(static fn(User $developer): array => [
+            'user' => $developer,
+            'projects' => array_values(array_filter($allProjectData, static fn(array $project): bool => in_array($developer->getId(), $project['developerIds'], true))),
+        ], $developerAccounts);
         $totalProgress = array_sum(array_column($projectData, 'avancement'));
+        $ongoingProjects = array_values(array_filter($projectData, static fn (array $project): bool => !in_array($project['statutCode'], ['done', 'abandoned'], true)));
+        usort($ongoingProjects, static fn (array $left, array $right): int => strcmp($left['deadlineValue'], $right['deadlineValue']));
+        $upcomingDeadlines = array_values(array_filter($ongoingProjects, static fn (array $project): bool => $project['deadlineValue'] >= (new \DateTimeImmutable('today'))->format('Y-m-d')));
+        $upcomingDeadlines = array_slice($upcomingDeadlines, 0, 5);
+
+        $today = new \DateTimeImmutable('today');
+        $monthStart = $today->modify('first day of this month');
+        $monthNames = [1 => 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+        $deadlineDates = array_column($ongoingProjects, 'deadlineValue');
+        $calendarDays = array_fill(0, (int) $monthStart->format('N') - 1, null);
+        for ($dayNumber = 1; $dayNumber <= (int) $monthStart->format('t'); ++$dayNumber) {
+            $date = $monthStart->modify('+'.($dayNumber - 1).' days');
+            $dateValue = $date->format('Y-m-d');
+            $calendarDays[] = ['number' => $dayNumber, 'today' => $dateValue === $today->format('Y-m-d'), 'hasDeadline' => in_array($dateValue, $deadlineDates, true)];
+        }
+        while (count($calendarDays) % 7 !== 0) $calendarDays[] = null;
 
         return $this->render('dashboard.html.twig', [
             'projets' => $projectData,
+            'developerAssignments' => $developerAssignments,
+            'ongoingProjects' => array_slice($ongoingProjects, 0, 4),
+            'upcomingDeadlines' => $upcomingDeadlines,
+            'calendarDays' => $calendarDays,
+            'calendarLabel' => ucfirst($monthNames[(int) $today->format('n')]).' '.$today->format('Y'),
+            'teamCount' => count($developerAccounts),
             'activeCount' => \count(array_filter($projectData, static fn(array $project): bool => !in_array($project['statutCode'], ['done', 'abandoned'], true))),
             'reviewCount' => \count(array_filter($projectData, static fn(array $project): bool => in_array($project['statutCode'], ['review', 'beta'], true))),
             'doneCount' => \count(array_filter($projectData, static fn(array $project): bool => $project['statutCode'] === 'done')),
@@ -63,7 +93,7 @@ class GestionProjetController extends AbstractController
     }
 
     #[Route('/projets', name: 'app_projets')]
-    public function liste(ProjectRepository $projects, ClientRepository $clients, UserRepository $users, Request $request, EntityManagerInterface $em, CsrfTokenManagerInterface $csrf): Response
+    public function liste(ProjectRepository $projects, ClientRepository $clients, UserRepository $users, Request $request, EntityManagerInterface $em, CsrfTokenManagerInterface $csrf, ImageUploader $images): Response
     {
         if (!$this->isGranted('ROLE_ASSISTANT') && !$this->isGranted('ROLE_DEVELOPER'))
             throw $this->createAccessDeniedException();
@@ -112,10 +142,13 @@ class GestionProjetController extends AbstractController
                 $project->setPreviewUrl($form['preview_url'] !== '' ? $form['preview_url'] : null);
                 $project->setBackPreviewUrl($form['back_preview_url'] !== '' ? $form['back_preview_url'] : null);
                 $project->setDeveloperIds(array_map(static fn(User $user): int => $user->getId(), $developers));
+                try { $project->setImagePath($images->store($request->files->get('photo'), 'projects')); }
+                catch (\Throwable $exception) { $errors[] = $exception->getMessage(); }
+                if ($errors !== []) return $this->render('projet/liste.html.twig', ['projets' => array_map(fn(Project $item): array => $this->projectData($item, $users), $projects->findAllWithClient()), 'clients' => $clients->findBy([], ['name' => 'ASC']), 'developers' => array_values(array_filter($users->findAll(), static fn(User $user): bool => $user->isDeveloperRole())), 'form' => $form, 'errors' => $errors, 'canCreateProject' => $isAdmin], new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY));
                 $em->persist($project);
                 if ($companyCreated)
-                    $em->persist(new SiteActivity('Création du client « ' . $client->getName() . ' »'));
-                $em->persist(new SiteActivity('Création du projet « ' . $name . ' »'));
+                    $em->persist(new SiteActivity('Création du client « ' . $client->getName() . ' »', $this->getUser() instanceof User ? $this->getUser() : null));
+                $em->persist(new SiteActivity('Création du projet « ' . $name . ' »', $this->getUser() instanceof User ? $this->getUser() : null, $project));
                 $em->flush();
                 $this->addFlash('success', 'Le projet a été créé.');
                 return $this->redirectToRoute('app_projets');
@@ -199,6 +232,8 @@ class GestionProjetController extends AbstractController
             'createdAt' => $project->getCreatedAt(),
             'finishedAt' => $project->getFinishedAt(),
             'developerIds' => $project->getDeveloperIds(),
+            'imagePath' => $project->getImagePath(),
+            'clientImagePath' => $project->getClient()->getImagePath(),
         ];
     }
 }

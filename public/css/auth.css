@@ -813,3 +813,30 @@ body.auth-page.auth-login-page {
         font-size: 30px;
     }
 }
+
+/* Match the signed-in workspace palette while keeping the focused split auth layout. */
+:root{--auth-purple:#175b55;--auth-yellow:#c6df68;--auth-paper:#f3f6f2}
+.auth-intro{background:linear-gradient(145deg,#172521 0%,#263b35 100%)}
+.auth-brand .brand-mark{background:#c6df68;color:#172521;border-radius:9px}
+.intro-content h1 em{color:#c6df68}
+.intro-kicker i{background:#c6df68;box-shadow:0 0 0 4px rgba(198,223,104,.16)}
+.auth-submit{border-radius:8px;background:#175b55;box-shadow:0 5px 14px rgba(23,91,85,.14);color:#fff}
+.auth-submit:hover{background:#10443f}
+.input-wrap:focus-within{border-color:#7fa892;box-shadow:0 0 0 3px rgba(39,112,77,.1)}
+.auth-switch a,.verification-resend summary{color:#175b55}
+.auth-form-side{background:#f8faf8}
+.auth-login-page .auth-brand,.auth-login-page .auth-intro,.auth-login-page .auth-footer{display:initial}
+.auth-login-page .auth-legal{display:block}
+.auth-login-page .auth-brand{display:flex}
+.auth-login-page .auth-intro{display:flex;min-height:100vh}
+body.auth-page.auth-login-page{background:#f3f6f2;color:#172521}
+.auth-login-page .auth-layout{display:grid;width:100%;max-width:none;min-height:100vh;grid-template-columns:minmax(380px,1fr) minmax(420px,1fr);margin:0;padding:0}
+.auth-login-page .auth-form-side{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:70px 32px;background:#f8faf8}
+.auth-login-page .auth-card{width:min(100%,480px);margin:auto;padding:38px;border:1px solid #e2e9e4;border-radius:15px;background:#fff;box-shadow:0 12px 36px rgba(31,56,43,.06)}
+.auth-login-page .form-eyebrow{display:inline-block;color:#6b8173}.auth-login-page .form-heading h2{color:#172521}.auth-login-page .form-heading p{color:#6b7770}
+.auth-login-page .auth-form>.label-row label,.auth-login-page .auth-form>label{color:#2b3931}.auth-login-page .field-hint{color:#839087}
+.auth-login-page .input-wrap{border-color:#dfe7e2;background:#fff;color:#4c5c52}.auth-login-page .input-wrap input{color:#202d25}.auth-login-page .input-wrap input::placeholder{color:#9ba59e}
+.auth-login-page .auth-submit{height:48px;border-radius:8px;background:#175b55;color:#fff}.auth-login-page .auth-submit:hover{background:#10443f}
+.auth-login-page .auth-switch{color:#69756e}.auth-login-page .auth-switch a{color:#175b55}.auth-login-page .verification-resend{border-top-color:#e2e9e4;color:#536158}.auth-login-page .verification-resend summary{color:#315b45}
+@media(max-width:900px){.auth-login-page .auth-layout{grid-template-columns:minmax(300px,.85fr) minmax(380px,1fr)}.auth-login-page .auth-intro{padding-right:30px;padding-left:30px}.auth-login-page .auth-brand{left:22px}}
+@media(max-width:700px){.auth-login-page .auth-brand,.auth-login-page .auth-intro,.auth-login-page .auth-footer{display:none}.auth-login-page .auth-layout{display:block;max-width:560px;padding:16px}.auth-login-page .auth-form-side{min-height:calc(100vh - 32px);padding:0}.auth-login-page .auth-card{padding:28px 21px}}

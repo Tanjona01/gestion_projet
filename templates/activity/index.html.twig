@@ -25,8 +25,11 @@
         <ol class="activity-history">
             {% for activity in activities %}
                 <li class="activity-history-item">
-                    <span class="activity-history-mark" aria-hidden="true"></span>
-                    <p>{{ activity.description }}</p>
+                    <span class="activity-history-avatars" aria-hidden="true">
+                        <span class="activity-history-avatar">{% if activity.actor and activity.actor.profileImagePath %}<img src="{{ asset(activity.actor.profileImagePath) }}" alt="">{% elseif activity.actor %}{{ activity.actor.fullName|split(' ')|map(word => word|slice(0, 1)|upper)|slice(0, 2)|join }}{% elseif activity.projectImagePath %}<img src="{{ asset(activity.projectImagePath) }}" alt="">{% else %}<span class="activity-history-mark"></span>{% endif %}</span>
+                        {% if activity.projectImagePath or activity.project %}<span class="activity-project-avatar" title="Projet : {{ activity.project ? activity.project.name : activity.description }}">{% if activity.projectImagePath %}<img src="{{ asset(activity.projectImagePath) }}" alt="Image du projet">{% elseif activity.project %}{{ activity.project.name|split(' ')|map(word => word|slice(0, 1)|upper)|slice(0, 2)|join }}{% endif %}</span>{% endif %}
+                    </span>
+                    <div class="activity-history-copy"><p>{{ activity.description }}</p><small>{{ activity.actor ? activity.actor.fullName : 'Auteur non enregistré' }}</small></div>
                     <time datetime="{{ activity.createdAt|date('c') }}">{{ activity.createdAt|date('d/m/Y · H:i') }}</time>
                 </li>
             {% endfor %}

@@ -10,10 +10,10 @@
 <section class="panel project-create-panel" id="creation-projet">
     <div class="section-heading"><div><p class="section-kicker">NOUVEAU PROJET</p><h2>Créer un projet</h2></div></div>
     {% for error in errors %}<p class="form-error">{{ error }}</p>{% endfor %}
-    {% for message in app.flashes('success') %}<p class="form-success">{{ message }}</p>{% endfor %}
-    <form method="post" class="project-create-form">
+    <form method="post" enctype="multipart/form-data" class="project-create-form">
         <input type="hidden" name="_token" value="{{ csrf_token('create_project') }}">
         <label>Nom du projet<input name="name" required maxlength="180" value="{{ form.name }}"></label>
+        <label>Image du projet<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
         <label>Nom de l’entreprise<select name="company" required data-company-select><option value="">Choisir une entreprise</option>{% for client in clients %}<option value="{{ client.name }}" {{ form.company == client.name ? 'selected' : '' }}>{{ client.name }}</option>{% endfor %}<option value="__new__">+ Nouvelle entreprise</option></select></label>
         <label data-new-company hidden>Nouvelle entreprise<input name="new_company" maxlength="180"></label>
         <label>Date de livraison<input type="date" name="deadline" required value="{{ form.deadline }}"></label>
@@ -35,7 +35,7 @@
     <div class="cards" data-project-list>
     {% for p in projets %}
         <article class="card project-card" data-project-card data-status="{{ p.statutCode }}" data-search="{{ (p.nom ~ ' ' ~ p.client)|lower }}">
-            <div class="card-top"><span class="project-logo logo-{{ p.couleur }}">{{ p.initiales }}</span><span class="card-project-id">PROJET {{ '%03d'|format(p.id) }}</span></div>
+            <div class="card-top"><span class="project-logo logo-{{ p.couleur }}">{% if p.imagePath %}<img src="{{ asset(p.imagePath) }}" alt="Image {{ p.nom }}">{% else %}{{ p.initiales }}{% endif %}</span><span class="card-project-id">PROJET {{ '%03d'|format(p.id) }}</span></div>
             <span class="tag status-{{ p.statutCode }}"><i></i>{{ p.statut }}</span>
             <h3><a href="{{ path('app_projet_detail', {id: p.id}) }}">{{ p.nom }}</a></h3>
             <p class="card-client">{{ p.client }}</p>

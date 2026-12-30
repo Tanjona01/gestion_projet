@@ -79,7 +79,7 @@ class ProjectFileController extends AbstractController
         $document = new ProjectDocument($project, $kind, $originalName, $storageName, $mimeType, $fileSize);
         $em->persist($document);
         $label = ['report' => 'rapport', 'source' => 'code source', 'database' => 'base de données'][$kind];
-        $em->persist(new SiteActivity('Import du '.$label.' pour « '.$project->getName().' »'));
+        $em->persist(new SiteActivity('Import du '.$label.' pour « '.$project->getName().' »', $this->getUser() instanceof User ? $this->getUser() : null, $project));
         $em->flush();
         $this->addFlash('success', 'Le fichier a été importé dans les documents du projet.');
         return $this->redirectToRoute('app_projet_detail', ['id' => $id]);

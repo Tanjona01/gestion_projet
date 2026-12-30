@@ -6,15 +6,14 @@
     <div><p class="eyebrow">ESPACE DE TRAVAIL <span class="eyebrow-dot"></span> RELATIONS CLIENTS</p><h1>Entreprises clientes</h1><p class="page-subtitle">Gérez les entreprises et les comptes qui consultent leurs projets.</p></div>
     <a class="btn btn-primary" href="#creer-client">{{ icons.icon('plus', 16) }} Ajouter une entreprise</a>
 </header>
-{% for message in app.flashes('success') %}<p class="form-success project-flash">{{ message }}</p>{% endfor %}
-{% for message in app.flashes('error') %}<p class="form-error project-flash">{{ message }}</p>{% endfor %}
 {% for error in errors %}<p class="form-error project-flash">{{ error }}</p>{% endfor %}
 
 <section class="panel client-create-panel" id="creer-client">
     <div class="section-heading"><div><p class="section-kicker">NOUVELLE ENTREPRISE</p><h2>Créer et associer des comptes</h2></div></div>
-    <form class="client-manage-form" method="post" action="{{ path('app_clients') }}">
+    <form class="client-manage-form" method="post" enctype="multipart/form-data" action="{{ path('app_clients') }}">
         <input type="hidden" name="_token" value="{{ csrf_token('client_create') }}">
         <label>Nom de l’entreprise<input name="name" maxlength="180" required value="{{ form.name }}"></label>
+        <label>Logo de l’entreprise<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
         <fieldset><legend>Comptes clients à associer</legend>
             {% for account in availableAccounts %}{% if account.client is null %}<label class="account-choice"><input type="checkbox" name="user_ids[]" value="{{ account.id }}" {{ account.id in form.user_ids ? 'checked' : '' }}><span><strong>{{ account.fullName }}</strong><small>{{ account.email }}</small></span></label>{% endif %}{% else %}<p>Aucun compte client à associer. Les clients peuvent créer leur compte depuis la page de connexion.</p>{% endfor %}
         </fieldset>
@@ -25,10 +24,11 @@
 <section class="client-management-list" aria-label="Entreprises clientes">
 {% for client in clients %}
     <article class="panel client-management-card">
-        <div class="client-management-heading"><span class="project-logo logo-violet">{{ client.name|slice(0, 2)|upper }}</span><div><h2>{{ client.name }}</h2><p>{{ client.projects|length }} projet{{ client.projects|length == 1 ? '' : 's' }} · {{ client.users|length }} compte{{ client.users|length == 1 ? '' : 's' }}</p></div></div>
-        <form class="client-manage-form client-edit-form" method="post" action="{{ path('app_client_modifier', {id: client.id}) }}">
+        <div class="client-management-heading"><span class="project-logo logo-violet">{% if client.imagePath %}<img src="{{ asset(client.imagePath) }}" alt="Logo {{ client.name }}">{% else %}{{ client.name|slice(0, 2)|upper }}{% endif %}</span><div><h2>{{ client.name }}</h2><p>{{ client.projects|length }} projet{{ client.projects|length == 1 ? '' : 's' }} · {{ client.users|length }} compte{{ client.users|length == 1 ? '' : 's' }}</p></div></div>
+        <form class="client-manage-form client-edit-form" method="post" enctype="multipart/form-data" action="{{ path('app_client_modifier', {id: client.id}) }}">
             <input type="hidden" name="_token" value="{{ csrf_token('client_edit_' ~ client.id) }}">
             <label>Nom de l’entreprise<input name="name" maxlength="180" required value="{{ client.name }}"></label>
+            <label>Remplacer le logo<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
             <fieldset><legend>Comptes associés à cette entreprise</legend>
                 {% for account in availableAccounts %}<label class="account-choice"><input type="checkbox" name="user_ids[]" value="{{ account.id }}" {{ account.client and account.client.id == client.id ? 'checked' : '' }} {{ account.client and account.client.id != client.id ? 'disabled' : '' }}><span><strong>{{ account.fullName }}</strong><small>{{ account.email }}{% if account.client and account.client.id != client.id %} · Associé à {{ account.client.name }}{% endif %}</small></span></label>{% else %}<p>Aucun compte client enregistré.</p>{% endfor %}
             </fieldset>
