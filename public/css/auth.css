@@ -843,3 +843,14 @@ body.auth-page.auth-login-page{background:#f3f6f2;color:#172521}
 .auth-login-page .auth-switch{color:#69756e}.auth-login-page .auth-switch a{color:#175b55}.auth-login-page .verification-resend{border-top-color:#e2e9e4;color:#536158}.auth-login-page .verification-resend summary{color:#315b45}
 @media(max-width:900px){.auth-login-page .auth-layout{grid-template-columns:minmax(300px,.85fr) minmax(380px,1fr)}.auth-login-page .auth-intro{padding-right:30px;padding-left:30px}.auth-login-page .auth-brand{left:22px}}
 @media(max-width:700px){.auth-login-page .auth-brand,.auth-login-page .auth-intro,.auth-login-page .auth-footer{display:none}.auth-login-page .auth-layout{display:block;max-width:560px;padding:16px}.auth-login-page .auth-form-side{min-height:calc(100vh - 32px);padding:0}.auth-login-page .auth-card{padding:28px 21px}}
+
+:root { --auth-purple: #1769f5; --auth-yellow: #1769f5; --auth-paper: #f6f7f9; }
+.auth-intro { background: #191a1c; }
+.auth-brand .brand-mark { background: #1769f5; color: #fff; }
+.intro-content h1 em { color: #9bc0ff; }
+.intro-kicker i { background: #1769f5; box-shadow: 0 0 0 4px rgb(23 105 245 / 18%); }
+.auth-submit,.auth-login-page .auth-submit { background: #1769f5; box-shadow: none; color: #fff; }
+.auth-submit:hover,.auth-login-page .auth-submit:hover { background: #0c56d5; }
+.input-wrap:focus-within { border-color: #1769f5; box-shadow: 0 0 0 3px rgb(23 105 245 / 12%); }
+.auth-switch a,.auth-login-page .auth-switch a,.auth-login-page .verification-resend summary { color: #1769f5; }
+.password-toggle:focus-visible { outline-color: #1769f5; }

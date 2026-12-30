@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+{% import 'components/icons.html.twig' as icons %}
+{% block title %}Développeurs{% endblock %}
+{% block body %}
+<header class="page-header compact-header">
+    <div><p class="eyebrow">ESPACE DE TRAVAIL <span class="eyebrow-dot"></span> ÉQUIPE</p><h1>Développeurs</h1><p class="page-subtitle">Consultez les projets assignés et la charge actuelle de chaque développeur.</p></div>
+</header>
+<section class="developer-directory" aria-label="Liste des développeurs">
+    {% for assignment in developerAssignments %}
+        <article class="panel developer-directory-card">
+            <header class="developer-directory-heading">
+                <span class="avatar developer-directory-avatar">{% if assignment.user.profileImagePath %}<img src="{{ asset(assignment.user.profileImagePath) }}" alt="Photo de {{ assignment.user.fullName }}">{% else %}{{ assignment.user.fullName|split(' ')|map(word => word|slice(0, 1)|upper)|slice(0, 2)|join }}{% endif %}</span>
+                <span class="developer-directory-identity"><strong>{{ assignment.user.fullName }}</strong><small>{{ assignment.user.email }}</small></span>
+                <span class="developer-load {{ assignment.activeCount == 0 ? 'is-free' : 'is-busy' }}">{% if assignment.activeCount == 0 %}Libre{% else %}{{ assignment.activeCount }} projet{{ assignment.activeCount > 1 ? 's' : '' }} en cours{% endif %}</span>
+            </header>
+            <div class="developer-directory-projects">
+                {% for project in assignment.projects %}
+                    <a class="developer-project-row" href="{{ path('app_projet_detail', {id: project.id}) }}">
+                        <span class="project-logo developer-project-logo logo-{{ project.couleur }}">{% if project.imagePath %}<img src="{{ asset(project.imagePath) }}" alt="Image du projet {{ project.nom }}">{% else %}<span aria-hidden="true">{{ project.initiales }}</span>{% endif %}</span>
+                        <span class="developer-project-copy"><strong>{{ project.nom }}</strong><small>{{ project.client }} · {{ project.avancement }} %</small></span>
+                        <span class="tag status-{{ project.statutCode }}"><i></i>{{ project.statut }}</span>
+                        {{ icons.icon('arrow-up-right', 14) }}
+                    </a>
+                {% else %}
+                    <p class="developer-directory-empty">Aucun projet assigné.</p>
+                {% endfor %}
+            </div>
+        </article>
+    {% else %}
+        <section class="panel developer-directory-empty-state"><span>{{ icons.icon('users-round', 20) }}</span><h2>Aucun développeur</h2><p>Les comptes développeur apparaîtront ici lorsqu’ils seront créés.</p></section>
+    {% endfor %}
+</section>
+{% endblock %}

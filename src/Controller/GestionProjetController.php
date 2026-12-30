@@ -76,6 +76,26 @@ class GestionProjetController extends AbstractController
         ]);
     }
 
+    #[Route('/developpeurs', name: 'app_developpeurs')]
+    public function developpeurs(ProjectRepository $projects, UserRepository $users): Response
+    {
+        if ($this->isGranted('ROLE_CLIENT')) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $projectData = array_map(fn(Project $project): array => $this->projectData($project, $users), $projects->findAllWithClient());
+        $developers = array_values(array_filter($users->findAll(), static fn(User $user): bool => $user->isDeveloperRole()));
+        usort($developers, static fn(User $left, User $right): int => strcasecmp($left->getFullName(), $right->getFullName()));
+        $assignments = array_map(static function (User $developer) use ($projectData): array {
+            $assignedProjects = array_values(array_filter($projectData, static fn(array $project): bool => in_array($developer->getId(), $project['developerIds'], true)));
+            $activeCount = count(array_filter($assignedProjects, static fn(array $project): bool => in_array($project['statutCode'], ['progress', 'beta'], true)));
+
+            return ['user' => $developer, 'projects' => $assignedProjects, 'activeCount' => $activeCount];
+        }, $developers);
+
+        return $this->render('developpeurs.html.twig', ['developerAssignments' => $assignments]);
+    }
+
     #[Route('/espace-client', name: 'app_client_dashboard')]
     public function espaceClient(ProjectRepository $projects, UserRepository $users): Response
     {
