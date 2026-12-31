@@ -2392,7 +2392,9 @@ main { width: calc(100% - 234px); margin-left: 234px; padding: 28px clamp(20px, 
 .developer-assignment-fieldset .account-choice { cursor: pointer; }
 .project-create-form input[type="file"],
 .project-edit-form input[type="file"],
-.project-file-upload input[type="file"] {
+.project-file-upload input[type="file"],
+.client-manage-form input[type="file"],
+.profile-edit-form input[type="file"] {
     display: block;
     width: 100%;
     min-height: 0;
@@ -2407,7 +2409,9 @@ main { width: calc(100% - 234px); margin-left: 234px; padding: 28px clamp(20px, 
 }
 .project-create-form input[type="file"]::file-selector-button,
 .project-edit-form input[type="file"]::file-selector-button,
-.project-file-upload input[type="file"]::file-selector-button {
+.project-file-upload input[type="file"]::file-selector-button,
+.client-manage-form input[type="file"]::file-selector-button,
+.profile-edit-form input[type="file"]::file-selector-button {
     margin-right: 10px;
     padding: 7px 11px;
     border: 1px solid #dce2ea;
@@ -2420,7 +2424,9 @@ main { width: calc(100% - 234px); margin-left: 234px; padding: 28px clamp(20px, 
 }
 .project-create-form input[type="file"]:hover,
 .project-edit-form input[type="file"]:hover,
-.project-file-upload input[type="file"]:hover { border-color: #b9c9dd; background: #f5f8fc; }
+.project-file-upload input[type="file"]:hover,
+.client-manage-form input[type="file"]:hover,
+.profile-edit-form input[type="file"]:hover { border-color: #b9c9dd; background: #f5f8fc; }
 .developer-directory { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,430px),1fr)); gap: 14px; }
 .developer-directory-card { min-width: 0; padding: 18px; }
 .developer-directory-heading { display: flex; align-items: center; gap: 11px; min-width: 0; padding-bottom: 15px; border-bottom: 1px solid #edf0f3; }
